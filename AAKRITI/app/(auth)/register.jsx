@@ -14,6 +14,7 @@ import {
   StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import * as DocumentPicker from "expo-document-picker";
 import api from "../../constants/api";
 import { COLORS } from "../../constants/colors";
@@ -28,6 +29,7 @@ const SPECIALITIES = [
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -146,7 +148,7 @@ export default function RegisterScreen() {
 </Text>
           {/* Full Name */}
           
-          <Text style={styles.label}>Full Name</Text>
+          <Text style={styles.label}>{t("fullName")}</Text>
           <View style={styles.inputWrap}>
           <Ionicons
   name="person-outline"
@@ -164,7 +166,7 @@ export default function RegisterScreen() {
           </View>
 
           {/* Email */}
-          <Text style={styles.label}>Email</Text>
+          <Text style={styles.label}>{t("email")}</Text>
           <View style={styles.inputWrap}>
            <Ionicons
   name="mail-outline"
@@ -184,7 +186,7 @@ export default function RegisterScreen() {
           </View>
 
           {/* Password */}
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>{t("password")}</Text>
           <View style={styles.inputWrap}>
           <Ionicons
   name="lock-closed-outline"
@@ -214,7 +216,7 @@ export default function RegisterScreen() {
           </View>
 
           {/* Speciality */}
-          <Text style={styles.label}>Specialty</Text>
+          <Text style={styles.label}>{t("speciality")}</Text>
           <TouchableOpacity
             style={styles.inputWrap}
             onPress={() => setShowDropdown(!showDropdown)}
@@ -275,7 +277,7 @@ export default function RegisterScreen() {
           )}
 
           {/* Reg Number */}
-          <Text style={styles.label}>Registration Number</Text>
+          <Text style={styles.label}>{t("regNumber")}</Text>
           <View style={styles.inputWrap}>
            <Ionicons
   name="document-text-outline"
@@ -302,7 +304,7 @@ export default function RegisterScreen() {
   style={{ marginRight: 10 }}
 />
             <Text style={styles.uploadText}>
-              {certificate ? `✓ ${certificate.name}` : "Upload Certificate"}
+              {certificate ? `✓ ${certificate.name}` : t("certificate")}
             </Text>
           </TouchableOpacity>
 
@@ -313,7 +315,7 @@ export default function RegisterScreen() {
   disabled={loading}
 >
   <Text style={styles.btnText}>
-    {loading ? "Submitting..." : "Create Account"}
+    {loading ? "..." : t("submit")}
   </Text>
 </TouchableOpacity>
         </View>

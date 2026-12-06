@@ -8,84 +8,119 @@ import {
   Image,
   SafeAreaView,
   TouchableOpacity,
-  Linking,
   StatusBar,
   Modal,
   Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { setAppLanguage } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
 import { COLORS } from "../../constants/colors";
+import AppHeader from "../../components/AppHeader";
 
 const FEATURES = [
   {
     icon: "hardware-chip-outline",
+    lib: "ion",
+    color: "#6366F1",
+    bg: "#EEF2FF",
     title: "Artificial Intelligence",
+    desc: "AI-powered clinical assistant for X-Ray, MRI, and CT scan interpretation.",
+    route: "/(tabs)/chatbot",
   },
   {
-    icon: "scan-outline",
+    icon: "radiology-box-outline",
+    lib: "mci",
+    color: COLORS.primary,
+    bg: "#ECFDF5",
     title: "Medical Imaging",
+    desc: "High-clarity diagnostic scans with wireframe overlays and quick sharing.",
+    route: "/(tabs)/home",
+  },
+  {
+    icon: "cube-scan",
+    lib: "mci",
+    color: "#E67E22",
+    bg: "#FFF7ED",
+    title: "3D Reconstruction",
+    desc: "Interactive 3D anatomical models with zoom, rotate, and wireframe views.",
+    route: "/(tabs)/home",
   },
   {
     icon: "cube-outline",
-    title: "3D Reconstruction",
-  },
-  {
-    icon: "glasses-outline",
+    lib: "ion",
+    color: "#0EA5E9",
+    bg: "#F0F9FF",
     title: "Augmented Reality",
+    desc: "Visualize fractures, tumors, and human organs in spatial 3D context.",
+    route: "/(tabs)/home",
   },
 ];
+
+const BOY_AVATAR =
+  "https://res.cloudinary.com/dfp6ybsp3/image/upload/v1775275577/boys-Avatar_nts0sx.jpg";
+const GIRL_AVATAR =
+  "https://res.cloudinary.com/dfp6ybsp3/image/upload/v1775276261/female-avatar_s9ntuy.jpg";
 
 const TEAM = [
   {
     group: "AI Team",
-    groupIcon: "hardware-chip-outline",
+    groupIcon: "robot-outline",
+    accent: "#6366F1",
     members: [
-     {
-  name: 'Sahil Ramteke',
-  role: 'AI & ML Engineering',
-  image: 'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185684/calvic_oqvr5f.png',
-  detail: 'Leads AI model development...'
-},
+      {
+        name: "Sahil Ramteke",
+        role: "AI & ML Engineering",
+        image: BOY_AVATAR,
+        detail:
+          "Leads AI model development and diagnostic imaging pipelines.",
+      },
       {
         name: "Aishwarya Dhole",
         role: "AI & ML Engineering",
-  image: 'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185684/calvic_oqvr5f.png',
-        detail: "Specializes in deep learning and diagnostic AI pipelines.",
+        image: GIRL_AVATAR,
+        detail:
+          "Specializes in deep learning and diagnostic AI pipelines.",
       },
       {
         name: "Tushar Kherde",
         role: "AI & ML Engineering",
-  image: 'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185684/calvic_oqvr5f.png',
-        detail: "Focuses on model training, evaluation, and optimization.",
+        image: BOY_AVATAR,
+        detail:
+          "Focuses on model training, evaluation, and optimization.",
       },
     ],
   },
   {
     group: "Dev Team",
-    groupIcon: "code-slash-outline",
+    groupIcon: "code-tags",
+    accent: COLORS.primary,
     members: [
       {
         name: "Piyush Nipane",
         role: "App Development",
-  image: 'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185684/calvic_oqvr5f.png',
-        detail: "Mobile developer specializing in React Native and UI/UX.",
+        image: BOY_AVATAR,
+        detail:
+          "Mobile developer specializing in React Native and UI/UX.",
       },
       {
         name: "Shubham Munde",
         role: "App Development",
-         image: 'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185684/calvic_oqvr5f.png',
-        detail: "Full-stack developer handling backend and API integrations.",
+        image: BOY_AVATAR,
+        detail:
+          "Full-stack developer handling backend and API integrations.",
       },
     ],
   },
-  
 ];
 
 export default function AboutScreen() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { doctor, logout } = useAuth();
   const [selectedMember, setSelectedMember] = useState(null);
+  const [selectedFeature, setSelectedFeature] = useState(null);
   const [menuVisible, setMenuVisible] = useState(false);
   const [langVisible, setLangVisible] = useState(false);
 
@@ -104,67 +139,24 @@ export default function AboutScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <StatusBar
-        barStyle="dark-content"
-        backgroundColor={COLORS.primaryLight}
-      />
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.primaryLight} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={{
-                uri: "https://res.cloudinary.com/dk2novgh2/image/upload/v1780560468/logo_xoaxud-removebg-preview_yby4yt.png",
-              }}
-              style={styles.headerLogo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={styles.headerTitle}>AAkriti</Text>
-        </View>
-        <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons
-              name="notifications-outline"
-              size={22}
-              color={COLORS.primary}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => setMenuVisible(true)}
-          >
-            <Feather name="menu" size={22} color={COLORS.primary} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.avatarBtn}
-            onPress={() => router.push("/(tabs)/profile")}
-          >
-            {doctor?.profilePhoto ? (
-              <Image
-                source={{ uri: doctor.profilePhoto }}
-                style={styles.avatarImg}
-              />
-            ) : (
-              <View style={styles.avatarFallback}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+      <AppHeader onMenuPress={() => setMenuVisible(true)} />
 
       {/* Drawer Menu Modal */}
-      <Modal visible={menuVisible} transparent animationType="fade">
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setMenuVisible(false)}
+      >
         <View style={styles.drawerOverlay}>
           <View style={styles.drawer}>
             <ScrollView
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 30 }}
             >
-              {/* Drawer Header */}
               <View style={styles.drawerHeader}>
                 <View style={styles.drawerHeaderLeft}>
                   <View style={styles.drawerLogoContainer}>
@@ -176,7 +168,6 @@ export default function AboutScreen() {
                       resizeMode="contain"
                     />
                   </View>
-
                   <Text style={styles.drawerTitle}>AAkriti</Text>
                 </View>
                 <TouchableOpacity
@@ -187,12 +178,24 @@ export default function AboutScreen() {
                 </TouchableOpacity>
               </View>
 
-              {/* Doctor Info */}
-              <View style={styles.profileCard}>
-                <Image
-                  source={{ uri: doctor.profilePhoto }}
-                  style={styles.drawerAvatar}
-                />
+              <TouchableOpacity
+                style={styles.drawerProfileCard}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push("/(tabs)/profile");
+                }}
+              >
+                {doctor?.profilePhoto ? (
+                  <Image
+                    source={{ uri: doctor.profilePhoto }}
+                    style={styles.drawerAvatar}
+                  />
+                ) : (
+                  <View style={styles.drawerAvatarFallback}>
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  </View>
+                )}
 
                 <View style={{ flex: 1, marginLeft: 12 }}>
                   <Text
@@ -202,7 +205,6 @@ export default function AboutScreen() {
                   >
                     DR. {doctor?.name || "Doctor"}
                   </Text>
-
                   <Text
                     style={styles.drawerUserSpec}
                     numberOfLines={1}
@@ -211,31 +213,24 @@ export default function AboutScreen() {
                     {doctor?.speciality || "Specialist"}
                   </Text>
                 </View>
-              </View>
+              </TouchableOpacity>
+
               <View style={styles.drawerDivider} />
 
-              {/* Menu Items */}
               {[
                 {
-                  icon: (
-                    <Feather name="home" size={22} color={COLORS.primary} />
-                  ),
-                  label: "Home",
+                  icon: <Feather name="home" size={22} color={COLORS.primary} />,
+                  label: t("home"),
                   action: () => {
                     setMenuVisible(false);
-
-                    router.replace("/(tabs)");
+                    router.replace("/(tabs)/home");
                   },
                 },
                 {
                   icon: (
-                    <Ionicons
-                      name="language-outline"
-                      size={22}
-                      color="#6366F1"
-                    />
+                    <Ionicons name="language-outline" size={22} color="#6366F1" />
                   ),
-                  label: "Language",
+                  label: t("language"),
                   action: () => {
                     setMenuVisible(false);
                     setLangVisible(true);
@@ -243,7 +238,7 @@ export default function AboutScreen() {
                 },
                 {
                   icon: <Feather name="user" size={22} color="#10B981" />,
-                  label: "Profile",
+                  label: t("profile"),
                   action: () => {
                     setMenuVisible(false);
                     router.push("/(tabs)/profile");
@@ -257,7 +252,7 @@ export default function AboutScreen() {
                       color="#F59E0B"
                     />
                   ),
-                  label: "Chatbot",
+                  label: t("chatbot"),
                   action: () => {
                     setMenuVisible(false);
                     router.push("/(tabs)/chatbot");
@@ -271,11 +266,8 @@ export default function AboutScreen() {
                       color="#3B82F6"
                     />
                   ),
-                  label: "About App",
-                  action: () => {
-                    setMenuVisible(false);
-                    router.push("/(tabs)/about");
-                  },
+                  label: t("about"),
+                  action: () => setMenuVisible(false),
                 },
                 {
                   icon: (
@@ -285,7 +277,7 @@ export default function AboutScreen() {
                       color="#EF4444"
                     />
                   ),
-                  label: "3D Scanner",
+                  label: t("scanner3d"),
                   action: () => setMenuVisible(false),
                 },
               ].map((item, i) => (
@@ -301,13 +293,9 @@ export default function AboutScreen() {
 
               <View style={styles.drawerDivider} />
 
-              {/* Logout */}
-              <TouchableOpacity
-                style={styles.drawerLogout}
-                onPress={handleLogout}
-              >
+              <TouchableOpacity style={styles.drawerLogout} onPress={handleLogout}>
                 <Ionicons name="log-out-outline" size={22} color="#fff" />
-                <Text style={styles.drawerLogoutText}>Logout</Text>
+                <Text style={styles.drawerLogoutText}>{t("logout")}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -315,13 +303,20 @@ export default function AboutScreen() {
       </Modal>
 
       {/* Language Modal */}
-      <Modal visible={langVisible} transparent animationType="fade">
+      <Modal
+        visible={langVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setLangVisible(false)}
+      >
         <TouchableOpacity
           style={styles.langOverlay}
+          activeOpacity={1}
           onPress={() => setLangVisible(false)}
         >
           <View style={styles.langCard}>
-            <Text style={styles.langTitle}>Select Language</Text>
+            <Text style={styles.langTitle}>{t("selectLanguage")}</Text>
             {[
               { code: "en", label: "English" },
               { code: "hi", label: "हिंदी" },
@@ -330,142 +325,151 @@ export default function AboutScreen() {
               <TouchableOpacity
                 key={l.code}
                 style={styles.langItem}
-                onPress={() => setLangVisible(false)}
+                onPress={async () => {
+                  await setAppLanguage(l.code);
+                  setLangVisible(false);
+                }}
               >
-                <Text style={styles.langItemText}>{l.label}</Text>
+                <Text
+                  style={[
+                    styles.langItemText,
+                    i18n.language === l.code && {
+                      color: COLORS.primary,
+                      fontWeight: "bold",
+                    },
+                  ]}
+                >
+                  {l.label} {i18n.language === l.code ? "✓" : ""}
+                </Text>
               </TouchableOpacity>
             ))}
           </View>
         </TouchableOpacity>
       </Modal>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Hero */}
-        <View style={styles.hero}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Hero Card */}
+        <View style={styles.heroCard}>
           <View style={styles.heroLogoContainer}>
             <Image
               source={{
                 uri: "https://res.cloudinary.com/dk2novgh2/image/upload/v1780560468/logo_xoaxud-removebg-preview_yby4yt.png",
               }}
               style={styles.heroLogo}
+              resizeMode="contain"
             />
           </View>
 
           <Text style={styles.heroTitle}>AAkriti AI</Text>
-
-          <Text style={styles.heroSubtitle}>
-            AI Powered Medical Visualization Platform
-          </Text>
+          <Text style={styles.heroSubtitle}>{t("advancedPlatform")}</Text>
 
           <View style={styles.versionBadge}>
-            <Text style={styles.versionText}>Version 2.0</Text>
+            <Ionicons name="sparkles" size={13} color={COLORS.primary} />
+            <Text style={styles.versionText}>{t("version")}</Text>
           </View>
         </View>
 
-        {/* Mission */}
+        {/* Mission Card */}
         <View style={styles.missionCard}>
-          <View style={styles.missionIconBox}>
-            <Ionicons
-              name="telescope-outline"
-              size={28}
-              color={COLORS.primary}
-            />
+          <View style={styles.missionHeader}>
+            <View style={styles.missionIconBox}>
+              <MaterialCommunityIcons
+                name="target"
+                size={24}
+                color={COLORS.primary}
+              />
+            </View>
+            <Text style={styles.missionTitle}>{t("ourMission")}</Text>
           </View>
-
-          <Text style={styles.missionTitle}>Our Mission</Text>
-
-          <Text style={styles.missionText}>
-            Our mission is to bridge the communication gap between doctors and
-            patients through AI-powered medical visualization.
-          </Text>
+          <Text style={styles.missionText}>{t("missionText")}</Text>
         </View>
 
-        {/* Features */}
+        {/* Core Technologies */}
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <Ionicons
-              name="star-outline"
-              size={18}
+            <MaterialCommunityIcons
+              name="lightning-bolt-outline"
+              size={20}
               color={COLORS.primary}
-              style={{ marginRight: 6 }}
             />
-            <Text style={styles.sectionTitle}>Core Technologies</Text>
+            <Text style={styles.sectionTitle}>{t("coreTechnologies")}</Text>
           </View>
+
           <View style={styles.featuresGrid}>
             {FEATURES.map((f, i) => (
-              <View key={i} style={styles.featureCard}>
-                <Ionicons
-                  name={f.icon}
-                  size={26}
-                  color={COLORS.primary}
-                  style={{ marginBottom: 6 }}
-                />
+              <TouchableOpacity
+                key={i}
+                style={styles.featureCard}
+                activeOpacity={0.85}
+                onPress={() => setSelectedFeature(f)}
+              >
+                <View style={[styles.featureIconBox, { backgroundColor: f.bg }]}>
+                  {f.lib === "mci" ? (
+                    <MaterialCommunityIcons
+                      name={f.icon}
+                      size={24}
+                      color={f.color}
+                    />
+                  ) : (
+                    <Ionicons name={f.icon} size={24} color={f.color} />
+                  )}
+                </View>
                 <Text style={styles.featureTitle}>{f.title}</Text>
-              </View>
+                <Text style={styles.featureDesc} numberOfLines={2}>
+                  {f.desc}
+                </Text>
+              </TouchableOpacity>
             ))}
           </View>
         </View>
 
-        {/* Team */}
+        {/* Our Team */}
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <Ionicons
-              name="people-outline"
-              size={18}
-              color={COLORS.primary}
-              style={{ marginRight: 6 }}
-            />
-            <Text style={styles.sectionTitle}>Our Team</Text>
+            <Ionicons name="people-outline" size={20} color={COLORS.primary} />
+            <Text style={styles.sectionTitle}>{t("ourTeam")}</Text>
           </View>
-         {TEAM
-  .filter(group => group.group !== "Clinical Advisors")
-  .map((group, gi) => (
+
+          {TEAM.map((group, gi) => (
             <View key={gi} style={styles.teamGroup}>
               <View style={styles.teamGroupHeader}>
-                <Ionicons
-                  name={group.groupIcon}
-                  size={16}
-                  color={COLORS.primary}
-                  style={{ marginRight: 8 }}
-                />
-                <Text style={styles.teamGroupTitle}>{group.group}</Text>
-
-                <View style={{ flex: 1 }} />
-
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: "#64748B",
-                    fontWeight: "600",
-                  }}
-                >
-                  {group.members.length} Members
-                </Text>
+                <View style={styles.teamGroupLeft}>
+                  <MaterialCommunityIcons
+                    name={group.groupIcon}
+                    size={18}
+                    color={group.accent}
+                  />
+                  <Text style={styles.teamGroupTitle}>{group.group}</Text>
+                </View>
+                <View style={styles.memberCountPill}>
+                  <Text style={styles.memberCountText}>
+                    {group.members.length} Members
+                  </Text>
+                </View>
               </View>
+
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{
-                  paddingVertical: 8,
-                  paddingRight: 20,
-                }}
+                contentContainerStyle={{ paddingVertical: 6, paddingRight: 16 }}
               >
                 {group.members.map((member, mi) => (
                   <TouchableOpacity
                     key={mi}
                     style={styles.teamCardHorizontal}
-                    activeOpacity={0.9}
+                    activeOpacity={0.85}
                     onPress={() => setSelectedMember(member)}
                   >
-               <Image
-  source={{ uri: member.image }}
-  style={styles.teamAvatarImage}
-/>
-
+                    <Image
+                      source={{ uri: member.image }}
+                      style={styles.memberAvatar}
+                    />
                     <Text style={styles.teamCardName} numberOfLines={1}>
                       {member.name}
                     </Text>
-
                     <Text style={styles.teamCardRole} numberOfLines={2}>
                       {member.role}
                     </Text>
@@ -474,24 +478,81 @@ export default function AboutScreen() {
               </ScrollView>
             </View>
           ))}
-       </View>
-<View style={styles.footer}>
-  <View style={styles.footerRow}>
+        </View>
 
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>{t("builtForIndia")}</Text>
+        </View>
+      </ScrollView>
 
-    <Text style={styles.footerText}>
-      Built for Better Healthcare in India 🇮🇳
-    </Text>
-  </View>
-</View>
-
-</ScrollView>
+      {/* Feature Modal */}
+      <Modal
+        visible={!!selectedFeature}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setSelectedFeature(null)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setSelectedFeature(null)}
+        >
+          <Pressable style={styles.modalCard} onPress={() => {}}>
+            {selectedFeature && (
+              <>
+                <View
+                  style={[
+                    styles.modalIconBox,
+                    { backgroundColor: selectedFeature.bg },
+                  ]}
+                >
+                  {selectedFeature.lib === "mci" ? (
+                    <MaterialCommunityIcons
+                      name={selectedFeature.icon}
+                      size={32}
+                      color={selectedFeature.color}
+                    />
+                  ) : (
+                    <Ionicons
+                      name={selectedFeature.icon}
+                      size={32}
+                      color={selectedFeature.color}
+                    />
+                  )}
+                </View>
+                <Text style={styles.modalName}>{selectedFeature.title}</Text>
+                <View style={styles.modalDivider} />
+                <Text style={styles.modalDetail}>{selectedFeature.desc}</Text>
+                <View style={styles.modalBtnRow}>
+                  <TouchableOpacity
+                    style={styles.modalSecondaryBtn}
+                    onPress={() => setSelectedFeature(null)}
+                  >
+                    <Text style={styles.modalSecondaryText}>{t("close")}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.modalPrimaryBtn}
+                    onPress={() => {
+                      const target = selectedFeature.route;
+                      setSelectedFeature(null);
+                      router.push(target);
+                    }}
+                  >
+                    <Text style={styles.modalCloseText}>{t("tryNow")}</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </Pressable>
+        </Pressable>
+      </Modal>
 
       {/* Team Member Modal */}
       <Modal
         visible={!!selectedMember}
         transparent
         animationType="fade"
+        statusBarTranslucent
         onRequestClose={() => setSelectedMember(null)}
       >
         <Pressable
@@ -499,28 +560,24 @@ export default function AboutScreen() {
           onPress={() => setSelectedMember(null)}
         >
           <Pressable style={styles.modalCard} onPress={() => {}}>
-            <Ionicons
-              name="person-circle-outline"
-              size={64}
-              color={COLORS.primary}
-              style={{ marginBottom: 10 }}
-            />
-            <Text style={styles.modalName}>{selectedMember?.name}</Text>
-            <Text style={styles.modalRole}>{selectedMember?.role}</Text>
-            <View style={styles.modalDivider} />
-            <Text style={styles.modalDetail}>{selectedMember?.detail}</Text>
-            <TouchableOpacity
-              style={styles.modalCloseBtn}
-              onPress={() => setSelectedMember(null)}
-            >
-              <Ionicons
-                name="close-circle-outline"
-                size={20}
-                color="#fff"
-                style={{ marginRight: 6 }}
-              />
-              <Text style={styles.modalCloseText}>Close</Text>
-            </TouchableOpacity>
+            {selectedMember && (
+              <>
+                <Image
+                  source={{ uri: selectedMember.image }}
+                  style={styles.modalMemberAvatar}
+                />
+                <Text style={styles.modalName}>{selectedMember.name}</Text>
+                <Text style={styles.modalRole}>{selectedMember.role}</Text>
+                <View style={styles.modalDivider} />
+                <Text style={styles.modalDetail}>{selectedMember.detail}</Text>
+                <TouchableOpacity
+                  style={styles.modalCloseBtn}
+                  onPress={() => setSelectedMember(null)}
+                >
+                  <Text style={styles.modalCloseText}>{t("close")}</Text>
+                </TouchableOpacity>
+              </>
+            )}
           </Pressable>
         </Pressable>
       </Modal>
@@ -533,633 +590,340 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F8FAFC",
   },
-  hero: {
-    width: "100%",
-
-    marginTop: 0,
-    marginBottom: 16,
-
-    paddingTop: 40,
-    paddingBottom: 40,
-    paddingHorizontal: 24,
-
-    alignItems: "center",
-
-    backgroundColor: COLORS.primaryLight,
-
-    shadowColor: COLORS.primary,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-
-    elevation: 4,
-  },
-  aiBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-
-    borderRadius: 20,
-
-    backgroundColor: "#16A34A",
-
-    marginTop: 12,
+  scrollContent: {
+    padding: 16,
+    paddingBottom: 36,
+    gap: 16,
   },
 
-  aiText: {
-    color: "#fff",
-    fontWeight: "700",
-    marginLeft: 6,
-  },
-
-  statBox: {
-    flex: 1,
-    marginHorizontal: 5,
-
-    backgroundColor: "#fff",
-
-    borderRadius: 20,
-
-    paddingVertical: 22,
-
-    alignItems: "center",
-  },
-
-  statNumber: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: COLORS.primary,
-  },
-
-  statLabel: {
-    color: "#64748B",
-    marginTop: 4,
-  },
-  // ── Header ──
-  header: {
-    height: 90,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 12,
+  // Hero
+  heroCard: {
     backgroundColor: "#FFFFFF",
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    borderRadius: 24,
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 12,
-    elevation: 5,
+    elevation: 3,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center", gap: 8 },
-  headerLogo: {
-    width: 48,
-    height: 48,
-    marginRight: 10,
-  },
-  headerTitle: { fontSize: 22, fontWeight: "bold", color: COLORS.primary },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
-  iconBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: "rgba(30,158,116,0.12)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    overflow: "hidden",
-    borderWidth: 2,
-    borderColor: COLORS.primary,
-  },
-  avatarImg: { width: 38, height: 38 },
-  avatarFallback: {
-    width: 38,
-    height: 38,
-    backgroundColor: COLORS.primary,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  avatarText: { color: "#fff", fontSize: 14, fontWeight: "bold" },
-
-  // ── Drawer ──
-  drawerOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "flex-end",
-  },
-  drawer: {
-    backgroundColor: "#fff",
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    height: "85%",
-    width: "100%",
-    paddingTop: 10,
-    paddingBottom: 20,
-  },
-  drawerHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 16,
-  },
-  drawerHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
-  drawerLogo: { width: 34, height: 34 },
-  drawerTitle: { fontSize: 20, fontWeight: "bold", color: COLORS.primary },
-  drawerClose: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#f0f0f0",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  drawerCloseText: { fontSize: 16, color: "#555" },
-  drawerUser: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
-  drawerAvatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: COLORS.primary,
-  },
-  drawerAvatarFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#f0f0f0",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  drawerUserName: { fontSize: 18, fontWeight: "bold", color: "#111" },
-  drawerUserSpec: { fontSize: 14, color: COLORS.primary, marginTop: 2 },
-  drawerDivider: {
-    height: 1,
-    backgroundColor: "#f0f0f0",
-    marginHorizontal: 20,
-    marginVertical: 8,
-  },
-  drawerItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-  },
-  drawerItemIcon: { width: 34, alignItems: "center", justifyContent: "center" },
-  drawerItemText: { fontSize: 17, color: "#222", fontWeight: "500" },
-  drawerLogout: {
-    marginHorizontal: 20,
-    marginTop: 16,
-    marginBottom: 25,
-    backgroundColor: "#EF4444",
-    borderRadius: 14,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-  drawerLogoutText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "700",
-    marginLeft: 8,
-  },
-
-  // ── Language Modal ──
-  langOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0,0,0,0.4)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  langCard: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-    width: 260,
-  },
-  langTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#111",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  langItem: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#f0f0f0",
-  },
-  langItemText: { fontSize: 16, color: "#333", textAlign: "center" },
-
-  // ── Hero ──
   heroLogoContainer: {
-    width: 90,
-    height: 90,
-
+    width: 82,
+    height: 82,
     borderRadius: 22,
-
-    backgroundColor: "#FFFFFF",
-
+    backgroundColor: COLORS.primaryLight,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-
+    borderColor: "#D1FAE5",
     justifyContent: "center",
     alignItems: "center",
-
-    shadowColor: "#0F172A",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-
-    elevation: 6,
-
-    marginBottom: 16,
+    marginBottom: 14,
   },
-
   heroLogo: {
-    width: 70,
-    height: 70,
+    width: 58,
+    height: 58,
   },
   heroTitle: {
-    fontSize: 32,
-    fontWeight: "900",
-
+    fontSize: 24,
+    fontWeight: "800",
     color: "#0F172A",
-
-    marginTop: 5,
-
-    letterSpacing: 0.5,
   },
   heroSubtitle: {
-    fontSize: 15,
-
-    color: "#475569",
-
-    fontWeight: "600",
-
-    marginTop: 8,
-
+    fontSize: 13,
+    color: "#64748B",
     textAlign: "center",
-
-    maxWidth: "85%",
+    marginTop: 4,
+    lineHeight: 19,
   },
   versionBadge: {
-    marginTop: 14,
-
-    backgroundColor: "#FFFFFF",
-
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: COLORS.primaryLight,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     borderRadius: 20,
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-
-    elevation: 2,
+    marginTop: 12,
   },
-
   versionText: {
     color: COLORS.primary,
+    fontSize: 12,
     fontWeight: "700",
-    fontSize: 13,
   },
-  // ── Cards ──
+
+  // Mission
   missionCard: {
     backgroundColor: "#FFFFFF",
-
-    marginHorizontal: 16,
-    marginBottom: 16,
-
-    borderRadius: 24,
-
-    paddingVertical: 28,
-    paddingHorizontal: 24,
-
-    alignItems: "center",
-
+    borderRadius: 22,
+    padding: 18,
     borderWidth: 1,
     borderColor: "#E2E8F0",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  missionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 10,
   },
   missionIconBox: {
-    width: 60,
-    height: 60,
-
-    borderRadius: 18,
-
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: COLORS.primaryLight,
-
     justifyContent: "center",
     alignItems: "center",
-
-    marginBottom: 16,
   },
   missionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#111",
-    marginBottom: 10,
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#0F172A",
   },
   missionText: {
     fontSize: 14,
-    color: "#555",
-    textAlign: "center",
+    color: "#475569",
     lineHeight: 22,
   },
+
+  // Sections
   section: {
-    backgroundColor: "#FFFFFF",
-
-    marginHorizontal: 16,
-    marginBottom: 16,
-
-    borderRadius: 24,
-
-    padding: 20,
-
-    borderWidth: 1,
-    borderColor: "#EEF2F7",
+    gap: 12,
   },
   sectionTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 14,
+    gap: 8,
+    paddingHorizontal: 4,
   },
-  sectionTitle: { fontSize: 16, fontWeight: "bold", color: "#111" },
-  featuresGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "800",
+    color: "#0F172A",
+  },
+
+  // Features Grid
+  featuresGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    gap: 12,
+  },
   featureCard: {
     width: "48%",
-
     backgroundColor: "#FFFFFF",
-
     borderRadius: 20,
-
-    paddingVertical: 24,
-    paddingHorizontal: 16,
-
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    shadowColor: "#0F172A",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  featureIconBox: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    justifyContent: "center",
     alignItems: "center",
+    marginBottom: 12,
+  },
+  featureTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginBottom: 4,
+  },
+  featureDesc: {
+    fontSize: 12,
+    color: "#64748B",
+    lineHeight: 17,
+  },
 
+  // Team
+  teamGroup: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    padding: 16,
     borderWidth: 1,
     borderColor: "#E2E8F0",
   },
-  teamGroup: { marginBottom: 16 },
   teamGroupHeader: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: COLORS.primaryLight,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 8,
+    marginBottom: 12,
   },
-  teamGroupTitle: { fontSize: 14, fontWeight: "700", color: COLORS.primary },
-  teamCard: {
+  teamGroupLeft: {
     flexDirection: "row",
-
     alignItems: "center",
-
+    gap: 8,
+  },
+  teamGroupTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  memberCountPill: {
+    backgroundColor: "#F1F5F9",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  memberCountText: {
+    fontSize: 11,
+    color: "#64748B",
+    fontWeight: "600",
+  },
+  teamCardHorizontal: {
+    minWidth: 145,
+    maxWidth: 185,
+    marginRight: 12,
     backgroundColor: "#F8FAFC",
-
     borderRadius: 18,
-
-    padding: 16,
-
+    paddingVertical: 16,
+    paddingHorizontal: 14,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#EEF2F7",
+  },
+  memberAvatar: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    borderWidth: 2,
+    borderColor: COLORS.primaryLight,
     marginBottom: 10,
   },
-  teamIconWrapper: { width: 44, alignItems: "center", marginRight: 12 },
-  teamName: { fontSize: 14, fontWeight: "bold", color: "#111" },
-  teamRole: { fontSize: 12, color: "#888", marginTop: 2 },
-  techRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  contactBtn: {
-    backgroundColor: "#0F172A",
-
-    borderRadius: 24,
-
-    paddingVertical: 18,
-
-    justifyContent: "center",
-
-    alignItems: "center",
+  modalMemberAvatar: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 3,
+    borderColor: COLORS.primaryLight,
+    marginBottom: 12,
   },
-  contactText: {
-    color: "#FFFFFF",
-
-    fontSize: 16,
-
+  teamCardName: {
+    fontSize: 14,
     fontWeight: "700",
+    color: "#0F172A",
+    textAlign: "center",
   },
-  // ── Team Member Modal ──
+  teamCardRole: {
+    fontSize: 12,
+    color: "#64748B",
+    textAlign: "center",
+    marginTop: 3,
+  },
+
+  // Footer
+  footer: {
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+  footerText: {
+    fontSize: 13,
+    color: "#64748B",
+    fontWeight: "600",
+    textAlign: "center",
+  },
+
+  // Modals
   modalOverlay: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(15,23,42,0.5)",
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
   },
   modalCard: {
-    backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 28,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 24,
+    padding: 24,
     width: "100%",
+    maxWidth: 340,
     alignItems: "center",
-    elevation: 10,
   },
- modalName: {
-  fontSize: 24,
-  fontWeight: "800",
-
-  color: "#0F172A",
-
-  textAlign: "center",
-
-  marginTop: 6,
-},
- modalName: {
-  fontSize: 24,
-  fontWeight: "800",
-
-  color: "#0F172A",
-
-  textAlign: "center",
-
-  marginTop: 6,
-},
+  modalIconBox: {
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+  modalName: {
+    fontSize: 19,
+    fontWeight: "800",
+    color: "#0F172A",
+    textAlign: "center",
+  },
+  modalRole: {
+    fontSize: 13,
+    color: COLORS.primary,
+    fontWeight: "600",
+    marginTop: 4,
+    textAlign: "center",
+  },
   modalDivider: {
-    width: "40%",
-    height: 1.5,
-    backgroundColor: COLORS.primaryLight,
+    height: 1,
+    width: "100%",
+    backgroundColor: "#F1F5F9",
     marginVertical: 14,
-    borderRadius: 2,
   },
   modalDetail: {
     fontSize: 14,
-    color: "#555",
+    color: "#475569",
     textAlign: "center",
-    lineHeight: 22,
+    lineHeight: 21,
+    marginBottom: 18,
+  },
+  modalBtnRow: {
+    flexDirection: "row",
+    gap: 10,
+    width: "100%",
+  },
+  modalSecondaryBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: "#F1F5F9",
+    alignItems: "center",
+  },
+  modalSecondaryText: {
+    color: "#475569",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  modalPrimaryBtn: {
+    flex: 1,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
   },
   modalCloseBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 20,
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
-    paddingHorizontal: 22,
-    paddingVertical: 10,
-  },
-  modalCloseText: { color: "#fff", fontWeight: "700", fontSize: 14 },
-
-  safe: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-
-    paddingHorizontal: 24,
-    paddingTop: 45,
-    paddingBottom: 15,
-
-    backgroundColor: "#FFFFFF",
-
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-  },
-  headerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-  },
-  headerLogo: {
-    width: 50,
-    height: 50,
-  },
-  headerTitle: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: COLORS.primary,
-    letterSpacing: 0.2,
-    marginLeft: -3,
-  },
-  logoContainer: {
-    width: 55,
-    height: 55,
-    borderRadius: 18,
-
-    backgroundColor: "#FFFFFF",
-
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    shadowColor: "#0F172A",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-
-    elevation: 6,
-  },
-  headerRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4, // 8 se 4
-    marginRight: -12, // thoda aur right
-  },
-  iconBtn: {
-    width: 40, // 46 → 40
-    height: 40, // 46 → 40
-    borderRadius: 20,
-
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 3,
-
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  iconText: { fontSize: 18, color: COLORS.primary },
-  avatarBtn: {
-    width: 42, // 48 → 42
-    height: 42, // 48 → 42
-    borderRadius: 21,
-
-    overflow: "hidden",
-
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  avatarImg: {
     width: "100%",
-    height: "100%",
-    borderRadius: 21,
-  },
-  avatarFallback: {
-    width: "100%",
-    height: "100%",
-    borderRadius: 24,
-
+    paddingVertical: 12,
+    borderRadius: 14,
     backgroundColor: COLORS.primary,
-
-    justifyContent: "center",
     alignItems: "center",
   },
-  avatarText: { color: "#fff", fontSize: 15, fontWeight: "bold" },
+  modalCloseText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+
+  // Drawer
   drawerOverlay: {
     flex: 1,
     backgroundColor: "rgba(15,23,42,0.45)",
@@ -1170,253 +934,128 @@ const styles = StyleSheet.create({
     width: "80%",
     height: "100%",
     backgroundColor: "#FFFFFF",
+    paddingTop: 30,
   },
   drawerHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-
     paddingHorizontal: 24,
     paddingTop: 24,
     paddingBottom: 20,
-
-    backgroundColor: "#FFFFFF",
-
-    borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
-  drawerLogoContainer: {
-    width: 55,
-    height: 55,
-    borderRadius: 18,
-
-    backgroundColor: "#FFFFFF",
-
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    shadowColor: "#0F172A",
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-
-    elevation: 6,
-  },
-
-  drawerLogo: {
-    width: 50,
-    height: 50,
-  },
-
   drawerHeaderLeft: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
-  drawerTitle: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: COLORS.primary,
-    letterSpacing: 0.2,
-    marginLeft: -3,
-  },
-  drawerUser: {
-    flexDirection: "row",
-    alignItems: "center",
-
-    paddingHorizontal: 24,
-    paddingVertical: 20,
-  },
-  drawerAvatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-
-    marginRight: 14,
-
-    borderWidth: 2,
-    borderColor: "#DCFCE7",
-  },
-  drawerAvatarFallback: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: "#f0f0f0",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  drawerClose: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#F8FAFC",
-
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  drawerAvatarIcon: { fontSize: 28 },
-  drawerUserName: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: "#0F172A",
-
-    flexShrink: 1,
-    width: "100%",
-  },
-  profileCard: {
-    flexDirection: "row",
-    alignItems: "center",
-
-    marginHorizontal: 20,
-    marginTop: 20,
-    padding: 16,
-
-    borderRadius: 18,
+  drawerLogoContainer: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
     backgroundColor: "#FFFFFF",
-
     borderWidth: 1,
     borderColor: "#E2E8F0",
-
-    overflow: "hidden", // add this
+    justifyContent: "center",
+    alignItems: "center",
   },
-  drawerUserSpec: {
-    fontSize: 14,
-    color: "#16A34A",
-    marginTop: 4,
+  drawerLogo: { width: 34, height: 34 },
+  drawerTitle: { fontSize: 20, fontWeight: "800", color: COLORS.primary },
+  drawerClose: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: "#F1F5F9",
+    justifyContent: "center",
+    alignItems: "center",
   },
+  drawerCloseText: { fontSize: 16, color: "#475569", fontWeight: "700" },
+  drawerProfileCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: 20,
+    marginBottom: 8,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  drawerAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+  },
+  drawerAvatarFallback: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: COLORS.primary,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  avatarText: { color: "#fff", fontSize: 16, fontWeight: "bold" },
+  drawerUserName: { fontSize: 16, fontWeight: "700", color: "#0F172A" },
+  drawerUserSpec: { fontSize: 13, color: COLORS.primary, marginTop: 2 },
   drawerDivider: {
     height: 1,
-
-    backgroundColor: "#E2E8F0",
-
+    backgroundColor: "#F1F5F9",
     marginHorizontal: 20,
-
-    marginVertical: 18,
+    marginVertical: 10,
   },
   drawerItem: {
     flexDirection: "row",
     alignItems: "center",
-
-    marginHorizontal: 12,
-    marginVertical: 3,
-
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-
-    borderRadius: 14,
+    gap: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 24,
   },
-  drawerItemIcon: {
-    width: 32,
-    alignItems: "center",
-    marginRight: 10,
-  },
-  drawerItemText: {
-    fontSize: 15,
-
-    fontWeight: "600",
-
-    color: "#1E293B",
-  },
+  drawerItemIcon: { width: 30, alignItems: "center" },
+  drawerItemText: { fontSize: 16, color: "#1E293B", fontWeight: "600" },
   drawerLogout: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-
     marginHorizontal: 20,
-    marginTop: 25,
-
-    height: 52,
-
-    borderRadius: 14,
-
+    marginTop: 14,
     backgroundColor: "#EF4444",
-  },
-  drawerLogoutIcon: {
-    fontSize: 22,
-    width: 28,
-    textAlign: "center",
-    color: "#EF4444",
+    borderRadius: 14,
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 14,
   },
   drawerLogoutText: {
-    color: "#FFFFFF",
+    color: "#fff",
     fontSize: 15,
     fontWeight: "700",
     marginLeft: 8,
-  },teamCardHorizontal: {
-  width: 150,
+  },
 
-  marginRight: 14,
-
-  backgroundColor: "#FFFFFF",
-
-  borderRadius: 24,
-
-  paddingVertical: 22,
-  paddingHorizontal: 16,
-
-  alignItems: "center",
-
-  borderWidth: 1,
-  borderColor: "#E2E8F0",
-
-
-},
-teamAvatarImage: {
-  width: 58,
-  height: 58,
-
-  borderRadius: 39,
-
-  marginBottom: 14,
-
-  borderWidth: 2,
-  borderColor: COLORS.primaryLight,
-},
-teamCardName: {
-  fontSize: 15,
-  fontWeight: "700",
-
-  color: "#0F172A",
-
-  textAlign: "center",
-
-  marginBottom: 4,
-},
-teamCardRole: {
-  fontSize: 12,
-
-  color: "#16A34A",
-
-  textAlign: "center",
-
-  lineHeight: 18,
-},
-footer: {
-  alignItems: "center",
-
-  paddingVertical: 24,
-
-  marginBottom: 20,
-},
-
-footerRow: {
-  flexDirection: "row",
-  alignItems: "center",
-},
-
-footerText: {
-  fontSize: 14,
-
-  fontWeight: "700",
-
-  color: COLORS.primary,
-
-  letterSpacing: 0.3,
-},
+  // Language Modal
+  langOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  langCard: {
+    backgroundColor: "#fff",
+    borderRadius: 18,
+    padding: 20,
+    minWidth: 260,
+    maxWidth: "85%",
+  },
+  langTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#0F172A",
+    marginBottom: 14,
+    textAlign: "center",
+  },
+  langItem: {
+    paddingVertical: 13,
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  langItemText: { fontSize: 16, color: "#334155", textAlign: "center" },
 });

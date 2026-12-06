@@ -7,8 +7,10 @@ import {
   ScrollView, RefreshControl
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { COLORS } from '../../constants/colors';
 import { useAuth } from '../../context/AuthContext';
+import AppHeader from '../../components/AppHeader';
 
 
 import Constants from "expo-constants";
@@ -17,6 +19,7 @@ const GROQ_API_KEY = Constants.expoConfig?.extra?.GROQ_API_KEY;
 
 export default function ChatbotScreen() {
 const router = useRouter();
+const { t } = useTranslation();
 const { doctor } = useAuth();
 const [messages, setMessages] = useState([]);
 
@@ -119,40 +122,10 @@ const onRefresh = () => {
   behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
   keyboardVerticalOffset={0}
 >
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.primary} />
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.primaryLight} />
 
       {/* Header */}
-  <View style={styles.premiumHeader}>
-
-  <View style={styles.leftHeader}>
-
-<View style={styles.logoContainer}>
-  <Image
-    source={{
-      uri:'https://res.cloudinary.com/dk2novgh2/image/upload/v1774185694/logo_xoaxud.png'
-    }}
-    style={styles.headerLogo}
-    resizeMode="contain"
-  />
-</View>
-
-    <View>
-
-      <Text style={styles.aiTitle}>
-        AAkriti AI
-      </Text>
-
-     <Text style={styles.aiSubtitle}>
-  Medical Intelligence
-</Text>
-
-    </View>
-
-  </View>
-
-
-
-</View>
+      <AppHeader />
     
         {/* Messages List */}
  <FlatList
@@ -198,7 +171,7 @@ ListHeaderComponent={
       </Text>
 
       <Text style={styles.welcomeSubtitle}>
-        Medical Imaging Intelligence
+        {t('medicalImagingIntelligence')}
       </Text>
 
       <View style={styles.featureContainer}>
@@ -222,8 +195,7 @@ ListHeaderComponent={
       </View>
 
       <Text style={styles.welcomeHint}>
-        Ask anything about radiology,
-        medical imaging or clinical findings.
+        {t('welcomeHint')}
       </Text>
 
     </View>
@@ -294,7 +266,7 @@ ListHeaderComponent={
                 </View>
                 <View style={styles.typingBubble}>
                   <ActivityIndicator color={COLORS.primary} size="small" />
-                  <Text style={styles.typingText}> Analyzing...</Text>
+                  <Text style={styles.typingText}> {t('analyzing')}</Text>
                 </View>
               </View>
             ) : null
@@ -305,7 +277,7 @@ ListHeaderComponent={
         <View style={styles.inputRow}>
           <TextInput
             style={styles.input}
-            placeholder="Ask about radiology, MRI, X-Ray..."
+            placeholder={t('askRadiology')}
             value={input}
             onChangeText={setInput}
             placeholderTextColor="#aaa"

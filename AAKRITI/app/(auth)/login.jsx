@@ -14,6 +14,7 @@ import {
   StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../constants/api";
 import { COLORS } from "../../constants/colors";
@@ -26,6 +27,7 @@ export default function LoginScreen() {
 
   const { login } = useAuth();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleLogin = async () => {
     if (!name || !password) {
@@ -100,7 +102,7 @@ export default function LoginScreen() {
 
           {/* NAME */}
 
-          <Text style={styles.label}>Doctor Name</Text>
+          <Text style={styles.label}>{t("name")}</Text>
 
           <View style={styles.inputContainer}>
             <Ionicons
@@ -120,7 +122,7 @@ export default function LoginScreen() {
 
           {/* PASSWORD */}
 
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>{t("password")}</Text>
 
           <View style={styles.inputContainer}>
             <Ionicons
@@ -161,7 +163,7 @@ export default function LoginScreen() {
             disabled={loading}
           >
             <Text style={styles.loginBtnText}>
-              {loading ? "Please Wait..." : "Login"}
+              {loading ? "..." : t("login")}
             </Text>
           </TouchableOpacity>
 
@@ -193,7 +195,7 @@ export default function LoginScreen() {
             <Text style={styles.registerText}>
               Don't have an account?{" "}
               <Text style={styles.registerBold}>
-                Register
+                {t("register")}
               </Text>
             </Text>
           </TouchableOpacity>

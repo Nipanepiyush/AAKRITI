@@ -11,7 +11,4 @@ config.resolver.assetExts.push(
   'bin'
 );
 
-// Expo-three compatibility
-config.resolver.unstable_enablePackageExports = false;
-
 module.exports = config;

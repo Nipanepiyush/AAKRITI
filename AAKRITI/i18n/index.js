@@ -23,6 +23,11 @@ export const loadLanguage = async () => {
   }
 };
 
+export const setAppLanguage = async (lang) => {
+  await i18n.changeLanguage(lang);
+  await saveLanguage(lang);
+};
+
 i18n.use(initReactI18next).init({
   resources: {
     en: { translation: en },
@@ -32,7 +37,6 @@ i18n.use(initReactI18next).init({
   lng: 'en',
   fallbackLng: 'en',
   interpolation: { escapeValue: false },
-  compatibilityJSON: 'v3',
 });
 
 loadLanguage().then((lang) => {

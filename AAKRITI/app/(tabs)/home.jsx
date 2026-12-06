@@ -20,8 +20,11 @@ import {
   StatusBar,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { setAppLanguage } from "../../i18n";
 import { useAuth } from "../../context/AuthContext";
 import { COLORS } from "../../constants/colors";
+import AppHeader from "../../components/AppHeader";
 
 const { width } = Dimensions.get("window");
 const CARD_BACKGROUND = "#FFFFFF";
@@ -80,7 +83,7 @@ const BANNERS = [
   },
 ];
 
-const FILTER_TABS = ["All", "Fractures", "Tumor", "Clotting", "3D"];
+const FILTER_TABS = ["All", "Fractures", "Tumor", "Clotting", "Organs"];
 
 const DISEASE_SECTIONS = [
   {
@@ -101,10 +104,11 @@ const DISEASE_SECTIONS = [
         location: "Wrist Bone",
         type: "Distal Radius Fracture",
         description:
-          "A Colles Fracture is a medical condition that requires immediate attention. This condition affects the fracture in wrist area and can be identified through advanced imaging techniques.",
+          "A Colles fracture is a common break of the distal radius bone in the forearm, typically occurring about one inch from the wrist joint after falling onto an outstretched hand. It classically produces a characteristic dorsal angulation and displacement of the wrist, requiring prompt radiographic evaluation to assess alignment and joint involvement.",
         prevention:
-          "Use protective gear during sports. Strengthen wrist muscles. Avoid falls by using proper footwear.",
-        tips: "Apply ice immediately. Immobilize the wrist. Seek medical attention within 24 hours.",
+          "Wear supportive wrist guards during high-risk sports such as skating, cycling, or snowboarding, and maintain strong bone mineral density with calcium and vitamin D. Older adults can significantly lower fall risk by wearing non-slip footwear, improving home lighting, and removing loose rugs or tripping hazards.",
+        tips:
+          "Immediately immobilize the wrist using a padded splint or sling, keep the injured hand elevated above heart level, and apply a wrapped ice pack to reduce swelling. Avoid attempting to straighten the wrist yourself, and seek orthopedic evaluation with X-ray imaging within 24 hours for proper reduction and casting.",
       },
       {
         id: "tibial",
@@ -118,10 +122,11 @@ const DISEASE_SECTIONS = [
         location: "Knee",
         type: "Tibial Plateau Fracture",
         description:
-          "Tibial plateau fracture involves the upper surface of the tibia at the knee joint.",
+          "A tibial plateau fracture is an intra-articular break involving the upper weight-bearing surface of the shinbone at the knee joint, usually caused by high-energy compression trauma. Because it directly affects articular cartilage, ligaments, and menisci, even minor displacement can lead to joint instability or post-traumatic arthritis.",
         prevention:
-          "Wear knee protection during sports. Avoid high impact activities.",
-        tips: "Immediate immobilization required. Surgery may be needed.",
+          "Wear protective knee gear during contact sports, skiing, and motorcycling, and build balanced quadriceps and hamstring strength to stabilize the knee joint under load. Practicing safe landing mechanics during jumping sports and maintaining healthy bone density also help protect the knee from axial impact.",
+        tips:
+          "Avoid bearing any weight on the injured leg and keep the knee immobilized in a hinged brace or splint while applying cold packs to control swelling. Promptly obtain X-ray or CT imaging to evaluate joint surface depression, as surgical fixation is often required to restore smooth knee motion.",
       },
       {
         id: "calvic",
@@ -135,9 +140,11 @@ const DISEASE_SECTIONS = [
         location: "Collarbone",
         type: "Clavicle Fracture",
         description:
-          "A clavicle fracture is a break in the collarbone, one of the main bones connecting the arm to the body.",
-        prevention: "Use shoulder padding in contact sports. Avoid falls.",
-        tips: "Arm sling needed. Recovery takes 6-8 weeks.",
+          "A clavicle fracture is a break in the collarbone, the S-shaped bone connecting the sternum to the shoulder blade that supports arm motion and protects underlying blood vessels. Most breaks occur in the middle third of the shaft after a direct shoulder blow or fall, causing sharp pain, swelling, and shoulder drooping.",
+        prevention:
+          "Wear properly fitted shoulder pads in contact sports like football, hockey, and rugby, and use protective gear when cycling or skateboarding. Strengthening the shoulder girdle and upper-back muscles while practicing safe falling techniques also reduces direct impact to the collarbone.",
+        tips:
+          "Support the affected arm in a comfortable broad arm sling or brace, apply ice packs during the first 48 hours, and avoid lifting the arm above shoulder height. Follow up with repeat X-rays over the 6 to 8 week recovery period before resuming heavy lifting or contact sports.",
       },
       {
         id: "femur",
@@ -151,10 +158,11 @@ const DISEASE_SECTIONS = [
         location: "Thigh Bone",
         type: "Femoral Fracture",
         description:
-          "A femur fracture is a break in the thigh bone, often caused by high-impact trauma.",
+          "A femur fracture is a break in the longest and strongest thigh bone in the human body, typically resulting from high-energy road accidents or severe falls in older adults. Because the femur is surrounded by large muscle groups and major blood vessels, fractures can cause significant internal bleeding and visible limb deformity.",
         prevention:
-          "Maintain bone density with calcium. Avoid high-risk activities.",
-        tips: "Do not move the patient. Call emergency services immediately.",
+          "Maintain strong bone health through regular weight-bearing exercise, adequate dietary calcium and vitamin D, and early osteoporosis screening for at-risk adults. Practicing road safety, always wearing seatbelts, and keeping home floors free of clutter also lower the risk of severe falls.",
+        tips:
+          "Do not attempt to move the patient or straighten the injured leg, as sharp bone fragments can damage surrounding muscles, nerves, or the femoral artery. Call emergency medical services immediately, keep the patient warm and still, and monitor for signs of shock until surgical stabilization.",
       },
     ],
   },
@@ -176,9 +184,11 @@ const DISEASE_SECTIONS = [
         location: "Brain",
         type: "Ischemic Stroke",
         description:
-          "A brain stroke occurs when blood supply to part of the brain is cut off.",
-        prevention: "Control blood pressure. Avoid smoking. Regular exercise.",
-        tips: "FAST: Face drooping, Arm weakness, Speech difficulty, Time to call emergency.",
+          "An ischemic brain stroke occurs when a blood clot blocks blood flow to a region of the brain, depriving neurons of the oxygen and glucose needed to survive. Within minutes, affected brain tissue begins to suffer irreversible injury, making rapid MRI or CT imaging critical to guide emergency clot-busting therapy.",
+        prevention:
+          "Monitor and control systemic blood pressure, manage diabetes and cholesterol levels with routine medical checkups, and avoid smoking or excess alcohol. Adopting a heart-healthy diet rich in leafy vegetables, whole grains, and omega-3 fatty acids also reduces arterial plaque buildup.",
+        tips:
+          "Remember the FAST warning signs—Face drooping, Arm weakness, Speech difficulty, and Time to call emergency services—and note the exact time symptoms began. Do not give food, water, or oral pills while awaiting help, and ensure immediate transport to a stroke-ready hospital.",
       },
       {
         id: "spinal",
@@ -192,9 +202,11 @@ const DISEASE_SECTIONS = [
         location: "Spine",
         type: "Spinal Stenosis",
         description:
-          "Spinal stenosis is the narrowing of spaces within the spine, which can put pressure on nerves.",
-        prevention: "Regular exercise. Maintain healthy weight. Good posture.",
-        tips: "Physical therapy and pain management are primary treatments.",
+          "Spinal stenosis is the progressive narrowing of the spinal canal or neural openings, which places mechanical pressure on the spinal cord and exiting nerve roots. It most commonly develops in the lumbar or cervical spine due to disc bulging or joint thickening, causing radiating pain, numbness, or leg cramping.",
+        prevention:
+          "Perform regular low-impact exercise such as swimming, walking, and core-strengthening routines while maintaining a healthy weight to reduce pressure on spinal discs. Using ergonomic seating, practicing good posture, and avoiding smoking also help slow degenerative narrowing of the spine.",
+        tips:
+          "Begin with conservative care including targeted physical therapy, gentle stretching, and lumbar support during prolonged desk work to relieve nerve compression. Discuss anti-inflammatory pain management with your specialist, and seek urgent care if limb weakness or numbness worsens.",
       },
       {
         id: "brain_tumor",
@@ -208,9 +220,11 @@ const DISEASE_SECTIONS = [
         location: "Brain",
         type: "Glioblastoma",
         description:
-          "A brain tumor is an abnormal growth of cells in the brain.",
-        prevention: "Regular screening for high-risk individuals.",
-        tips: "Early detection is key. MRI is gold standard.",
+          "A brain tumor is an abnormal growth of cells within the brain tissue or surrounding meninges that can be either benign or malignant. As the mass expands inside the rigid skull, it elevates intracranial pressure and causes persistent headaches, seizures, vision changes, or focal weakness.",
+        prevention:
+          "Minimize unnecessary exposure to ionizing radiation around the head and neck, and follow strict workplace safety protocols around industrial chemicals. Individuals with hereditary tumor syndromes should undergo periodic neurological screening while maintaining balanced nutrition and regular checkups.",
+        tips:
+          "Early detection significantly improves surgical and oncological treatment planning, with contrast-enhanced MRI serving as the gold standard for tumor mapping. Report new-onset seizures, worsening morning headaches, or unexplained vision and balance changes to a neurologist promptly.",
       },
       {
         id: "lung_tumor",
@@ -224,9 +238,11 @@ const DISEASE_SECTIONS = [
         location: "Lung",
         type: "Pulmonary Tumor",
         description:
-          "Lung tumors can be primary or secondary. Non-small cell lung cancer is most common.",
-        prevention: "Avoid smoking. Reduce exposure to radon.",
-        tips: "Annual CT screening recommended for high-risk individuals.",
+          "A lung tumor is an abnormal mass of tissue arising in the bronchial airways or lung parenchyma, with non-small cell lung cancer being the most common malignant form. Early-stage lesions may cause no symptoms, whereas larger growths lead to a persistent cough, chest pain, or shortness of breath.",
+        prevention:
+          "Avoid cigarette smoking, vaping, and secondhand smoke exposure, and test your home for radon gas while ensuring good indoor ventilation. Wearing certified respiratory masks around workplace dust or chemical fumes and eating an antioxidant-rich diet also protect lung health.",
+        tips:
+          "Annual low-dose CT screening is recommended for high-risk individuals with a history of heavy smoking to detect nodules before symptoms appear. Consult a pulmonologist promptly for any cough lasting over three weeks, blood-tinged sputum, or unexplained weight loss.",
       },
     ],
   },
@@ -248,9 +264,11 @@ const DISEASE_SECTIONS = [
         location: "Brain",
         type: "Cerebral Thrombosis",
         description:
-          "A brain blood clot can block or rupture arteries or veins, causing brain cells to die.",
-        prevention: "Control blood pressure. Healthy diet. Regular exercise.",
-        tips: "Emergency treatment required within hours.",
+          "Cerebral thrombosis occurs when a blood clot forms within a cerebral artery or dural venous sinus, obstructing normal arterial supply or venous drainage in the brain. Reduced circulation rapidly leads to localized ischemia, brain swelling, and elevated pressure requiring urgent CT angiography.",
+        prevention:
+          "Manage hypertension, atrial fibrillation, and clotting disorders under consistent medical supervision while staying well hydrated daily. Following a low-sodium, heart-healthy diet and engaging in regular aerobic exercise also keep cerebral blood vessels clear and resilient.",
+        tips:
+          "Emergency treatment within the first few hours is critical to preserve brain function, so seek immediate hospital care for sudden severe headache, blurred vision, or one-sided numbness. Rapid CT scans confirm the clot location before blood-thinning or clot-retrieval therapy is started.",
       },
       {
         id: "lung_clot",
@@ -264,9 +282,11 @@ const DISEASE_SECTIONS = [
         location: "Lung",
         type: "Pulmonary Embolism",
         description:
-          "A pulmonary embolism is a blockage in one of the pulmonary arteries in the lungs.",
-        prevention: "Stay active. Avoid prolonged immobility.",
-        tips: "Seek emergency care immediately.",
+          "A pulmonary embolism is a potentially life-threatening blockage in one or more lung arteries, most often caused by a deep vein clot traveling from the legs. The obstruction impairs oxygen exchange and strains the right ventricle of the heart, causing sudden breathlessness and sharp chest pain.",
+        prevention:
+          "Stay physically active, avoid sitting still for long stretches, and perform ankle pumps and calf stretches during long flights or car rides. Wearing graduated compression stockings after surgery and taking prescribed preventive blood thinners also protect high-risk patients.",
+        tips:
+          "Seek emergency medical care immediately for sudden shortness of breath, sharp chest pain when breathing, or unilateral leg swelling and warmth. CT pulmonary angiography is the primary diagnostic test used to confirm the embolus and guide urgent anticoagulant therapy.",
       },
       {
         id: "heart_clot",
@@ -280,9 +300,11 @@ const DISEASE_SECTIONS = [
         location: "Heart",
         type: "Cardiac Thrombosis",
         description:
-          "A heart clot forms when blood coagulates inside the heart chambers.",
-        prevention: "Regular cardiac checkups. Healthy diet.",
-        tips: "Immediate ECG and echocardiogram required.",
+          "Cardiac thrombosis refers to the formation of a blood clot inside the heart chambers or coronary arteries, often linked to atrial fibrillation or prior heart muscle injury. A clot can block coronary blood flow to trigger a heart attack or travel through the aorta to other vital organs.",
+        prevention:
+          "Schedule routine cardiac checkups to monitor heart rhythm, blood pressure, and cholesterol, and take prescribed antiplatelet or anticoagulant medications faithfully. Maintaining a heart-healthy diet, exercising moderately, avoiding smoking, and managing stress further protect coronary vessels.",
+        tips:
+          "Any sudden chest tightness, radiating arm or jaw pain, rapid palpitations, or unexplained fainting requires immediate emergency evaluation. An urgent ECG, cardiac troponin blood test, and echocardiogram or CT angiogram are essential to diagnose and treat the condition safely.",
       },
       {
         id: "abdominal",
@@ -296,9 +318,11 @@ const DISEASE_SECTIONS = [
         location: "Abdomen",
         type: "Mesenteric Thrombosis",
         description:
-          "Abdominal clotting involves blockage of mesenteric blood vessels.",
-        prevention: "Manage cardiovascular risk factors.",
-        tips: "CT angiography is diagnostic. Surgical intervention may be needed.",
+          "Mesenteric thrombosis is a serious vascular condition in which a blood clot blocks the mesenteric arteries or veins supplying the small and large intestines. Reduced intestinal blood flow causes severe, sudden abdominal pain and risks bowel tissue damage if not treated urgently.",
+        prevention:
+          "Manage cardiovascular risk factors such as atherosclerosis, atrial fibrillation, and high blood pressure early while staying adequately hydrated each day. Avoiding tobacco use and treating inherited clotting disorders proactively also help protect abdominal blood circulation.",
+        tips:
+          "Seek urgent emergency care for sudden, severe abdominal pain that does not improve with rest, especially when accompanied by nausea, vomiting, or bloody stools. Contrast-enhanced CT angiography is the fastest way to confirm vessel blockage so clot-dissolving treatment can save bowel tissue.",
       },
     ],
   },
@@ -313,28 +337,72 @@ const DISEASE_SECTIONS = [
         id: "heart",
         title: "Heart",
         subtitle: "Human Heart",
+        category: "Organs",
+        location: "Thoracic Cavity",
+        type: "Cardiovascular Organ",
         image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b",
+        wireframe:
+          "https://res.cloudinary.com/dk2novgh2/image/upload/v1774185683/heartwireframe_kw1a4p.png",
+        description:
+          "The human heart is a four-chambered muscular pump located in the middle chest that sends oxygenated blood to the body and deoxygenated blood to the lungs. Coordinated electrical signals keep heartbeats steady while four unidirectional valves ensure blood flows forward without leaking.",
+        prevention:
+          "Engage in at least 150 minutes of moderate aerobic exercise each week and eat a balanced diet low in trans fats, excess salt, and refined sugars. Checking blood pressure, cholesterol, and blood sugar regularly while avoiding smoking protects your heart arteries long term.",
+        tips:
+          "Schedule routine blood pressure and lipid screenings yearly and watch for early warning signs such as exertional chest pressure or shortness of breath. Interactive 3D heart models help explain valve and artery anatomy clearly, and persistent palpitations should always be evaluated promptly.",
       },
 
       {
         id: "brain",
         title: "Brain",
         subtitle: "Human Brain",
+        category: "Organs",
+        location: "Cranial Cavity",
+        type: "Central Nervous System",
         image: "https://images.unsplash.com/photo-1532187643603-ba119ca4109e",
+        wireframe:
+          "https://res.cloudinary.com/dk2novgh2/image/upload/v1774185683/brainstockwireframe_ip4p0v.jpg",
+        description:
+          "The human brain is the central control organ of the nervous system, protected inside the skull and comprising the cerebrum, cerebellum, and brainstem. It integrates sensory input, coordinates movement and vital breathing reflexes, and governs memory, speech, learning, and emotions.",
+        prevention:
+          "Get 7 to 9 hours of restorative sleep nightly to support neural recovery, and wear certified helmets during cycling or contact sports to prevent head injury. Controlling blood pressure and diabetes while staying mentally active through reading and social life preserves cognitive health.",
+        tips:
+          "Stay well hydrated daily for sharp focus and include omega-3-rich foods, leafy greens, and antioxidants in your regular meals. Seek prompt medical evaluation for persistent headaches, dizziness, or vision changes, and use 3D brain models to visualize neural pathways clearly.",
       },
 
       {
         id: "lungs",
         title: "Lungs",
         subtitle: "Respiratory Organ",
+        category: "Organs",
+        location: "Thoracic Cavity",
+        type: "Respiratory System",
         image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef",
+        wireframe:
+          "https://res.cloudinary.com/dk2novgh2/image/upload/v1774185699/lungwireframe_s9kmd0.png",
+        description:
+          "The lungs are paired spongy, elastic organs inside the chest cavity responsible for continuous gas exchange across millions of tiny alveolar air sacs. During every breath, oxygen diffuses into the bloodstream while carbon dioxide is exhaled to keep blood pH balanced.",
+        prevention:
+          "Avoid tobacco smoke, vaping, and polluted indoor air, and wear protective masks when working around heavy dust or chemical fumes. Staying up to date on flu and pneumonia vaccinations while exercising regularly strengthens breathing muscles and expands lung capacity.",
+        tips:
+          "Practice deep diaphragmatic breathing exercises to expand lung air sacs fully and keep living and working spaces well ventilated. Consult a physician for chronic coughing, wheezing, or unexplained breathlessness, and use 3D pulmonary models to explore bronchial anatomy.",
       },
 
       {
         id: "liver",
         title: "Liver",
         subtitle: "Digestive Organ",
+        category: "Organs",
+        location: "Right Upper Abdomen",
+        type: "Hepatobiliary Organ",
         image: "https://images.unsplash.com/photo-1581594549595-35f6edc7b762",
+        wireframe:
+          "https://res.cloudinary.com/dk2novgh2/image/upload/v1774185681/Abdominalwireframe_jwtunq.jpg",
+        description:
+          "The liver is the largest solid internal organ in the body, located in the right upper abdomen beneath the diaphragm with a dual blood supply. It performs vital metabolic work including bile production for digestion, drug detoxification, energy storage, and synthesis of clotting proteins.",
+        prevention:
+          "Limit alcohol intake to protect liver cells from inflammation and cirrhosis, and maintain a healthy weight to prevent fatty liver buildup. Avoiding unnecessary doses of over-the-counter pain relievers like acetaminophen and getting vaccinated against hepatitis A and B also protect liver function.",
+        tips:
+          "Eat a fiber-rich diet with plenty of vegetables and lean proteins while limiting refined sugars and drinking enough water daily. Include routine liver function blood tests in your annual checkup, as abdominal ultrasound scans help detect fatty liver or bile issues early.",
       },
     ],
   },
@@ -342,6 +410,7 @@ const DISEASE_SECTIONS = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t, i18n } = useTranslation();
   const { doctor, logout } = useAuth();
   const [search, setSearch] = useState("");
   const [currentBanner, setCurrentBanner] = useState(0);
@@ -370,13 +439,13 @@ export default function HomeScreen() {
 
   const displaySections = search
     ? DISEASE_SECTIONS.map((s) => ({
-        ...s,
-        items: s.items.filter(
-          (i) =>
-            i.title.toLowerCase().includes(search.toLowerCase()) ||
-            i.subtitle.toLowerCase().includes(search.toLowerCase()),
-        ),
-      })).filter((s) => s.items.length > 0)
+      ...s,
+      items: s.items.filter(
+        (i) =>
+          i.title.toLowerCase().includes(search.toLowerCase()) ||
+          i.subtitle.toLowerCase().includes(search.toLowerCase()),
+      ),
+    })).filter((s) => s.items.length > 0)
     : filteredSections;
 
   const initials = (doctor?.name || "DR")
@@ -394,66 +463,22 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <Modal
-  visible={menuVisible}
-  transparent
-  animationType="slide"
-  statusBarTranslucent
-></Modal>
       <StatusBar
         barStyle="dark-content"
         backgroundColor={COLORS.primaryLight}
       />
 
       {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerLeft}>
-          <View style={styles.logoContainer}>
-            <Image
-              source={{
-                uri: "https://res.cloudinary.com/dk2novgh2/image/upload/v1780560468/logo_xoaxud-removebg-preview_yby4yt.png",
-              }}
-              style={styles.headerLogo}
-              resizeMode="contain"
-            />
-          </View>
-          <Text style={styles.headerTitle}>AAkriti</Text>
-        </View>
-        <View style={styles.headerRight}>
-          <TouchableOpacity style={styles.iconBtn}>
-            <Ionicons
-              name="notifications-outline"
-              size={22}
-              color={COLORS.primary}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={() => setMenuVisible(true)}
-          >
-            <Feather name="menu" size={22} color={COLORS.primary} />
-          </TouchableOpacity>
-        <TouchableOpacity
-  style={styles.avatarBtn}
-  onPress={() => router.push("/(tabs)/profile")}
->
-            {doctor?.profilePhoto ? (
-              <Image
-                source={{ uri: doctor.profilePhoto }}
-                style={styles.avatarImg}
-              />
-            ) : (
-              <View style={styles.avatarFallback}>
-                <Text style={styles.avatarText}>{initials}</Text>
-              </View>
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+      <AppHeader onMenuPress={() => setMenuVisible(true)} />
 
       {/* Drawer Menu Modal */}
-      <Modal visible={menuVisible} transparent animationType="fade">
+      <Modal
+        visible={menuVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setMenuVisible(false)}
+      >
         <View style={styles.drawerOverlay}>
           <View style={styles.drawer}>
             <ScrollView
@@ -462,19 +487,19 @@ export default function HomeScreen() {
             >
               {/* Drawer Header */}
               <View style={styles.drawerHeader}>
-         <View style={styles.drawerHeaderLeft}>
-  <View style={styles.drawerLogoContainer}>
-    <Image
-      source={{
-        uri: "https://res.cloudinary.com/dk2novgh2/image/upload/v1780560468/logo_xoaxud-removebg-preview_yby4yt.png",
-      }}
-      style={styles.drawerLogo}
-      resizeMode="contain"
-    />
-  </View>
+                <View style={styles.drawerHeaderLeft}>
+                  <View style={styles.drawerLogoContainer}>
+                    <Image
+                      source={{
+                        uri: "https://res.cloudinary.com/dk2novgh2/image/upload/v1780560468/logo_xoaxud-removebg-preview_yby4yt.png",
+                      }}
+                      style={styles.drawerLogo}
+                      resizeMode="contain"
+                    />
+                  </View>
 
-  <Text style={styles.drawerTitle}>AAkriti</Text>
-</View>
+                  <Text style={styles.drawerTitle}>AAkriti</Text>
+                </View>
                 <TouchableOpacity
                   onPress={() => setMenuVisible(false)}
                   style={styles.drawerClose}
@@ -484,30 +509,43 @@ export default function HomeScreen() {
               </View>
 
               {/* Doctor Info */}
-       <View style={styles.profileCard}>
-  <Image
-    source={{ uri: doctor.profilePhoto }}
-    style={styles.drawerAvatar}
-  />
+              <TouchableOpacity
+                style={styles.profileCard}
+                activeOpacity={0.8}
+                onPress={() => {
+                  setMenuVisible(false);
+                  router.push("/(tabs)/profile");
+                }}
+              >
+                {doctor?.profilePhoto ? (
+                  <Image
+                    source={{ uri: doctor.profilePhoto }}
+                    style={styles.drawerAvatar}
+                  />
+                ) : (
+                  <View style={[styles.drawerAvatar, { backgroundColor: COLORS.primary, justifyContent: "center", alignItems: "center" }]}>
+                    <Text style={styles.avatarText}>{initials}</Text>
+                  </View>
+                )}
 
-  <View style={{ flex: 1, marginLeft: 12 }}>
-    <Text
-      style={styles.drawerUserName}
-      numberOfLines={1}
-      ellipsizeMode="tail"
-    >
-      DR. {doctor?.name || "Doctor"}
-    </Text>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                  <Text
+                    style={styles.drawerUserName}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    DR. {doctor?.name || "Doctor"}
+                  </Text>
 
-    <Text
-      style={styles.drawerUserSpec}
-      numberOfLines={1}
-      ellipsizeMode="tail"
-    >
-      {doctor?.speciality || "Specialist"}
-    </Text>
-  </View>
-</View>
+                  <Text
+                    style={styles.drawerUserSpec}
+                    numberOfLines={1}
+                    ellipsizeMode="tail"
+                  >
+                    {doctor?.speciality || "Specialist"}
+                  </Text>
+                </View>
+              </TouchableOpacity>
               <View style={styles.drawerDivider} />
 
               {/* Menu Items */}
@@ -516,7 +554,7 @@ export default function HomeScreen() {
                   icon: (
                     <Feather name="home" size={22} color={COLORS.primary} />
                   ),
-                  label: "Home",
+                  label: t("home"),
                   action: () => setMenuVisible(false),
                 },
                 {
@@ -527,7 +565,7 @@ export default function HomeScreen() {
                       color="#6366F1"
                     />
                   ),
-                  label: "Language",
+                  label: t("language"),
                   action: () => {
                     setMenuVisible(false);
                     setLangVisible(true);
@@ -535,7 +573,7 @@ export default function HomeScreen() {
                 },
                 {
                   icon: <Feather name="user" size={22} color="#10B981" />,
-                  label: "Profile",
+                  label: t("profile"),
                   action: () => {
                     setMenuVisible(false);
                     router.push("/(tabs)/profile");
@@ -549,7 +587,7 @@ export default function HomeScreen() {
                       color="#F59E0B"
                     />
                   ),
-                  label: "Chatbot",
+                  label: t("chatbot"),
                   action: () => {
                     setMenuVisible(false);
                     router.push("/(tabs)/chatbot");
@@ -563,7 +601,7 @@ export default function HomeScreen() {
                       color="#3B82F6"
                     />
                   ),
-                  label: "About App",
+                  label: t("about"),
                   action: () => {
                     setMenuVisible(false);
                     router.push("/(tabs)/about");
@@ -577,7 +615,7 @@ export default function HomeScreen() {
                       color="#EF4444"
                     />
                   ),
-                  label: "3D Scanner",
+                  label: t("scanner3d"),
                   action: () => setMenuVisible(false),
                 },
               ].map((item, i) => (
@@ -599,7 +637,7 @@ export default function HomeScreen() {
                 onPress={handleLogout}
               >
                 <Ionicons name="log-out-outline" size={22} color="#fff" />
-                <Text style={styles.drawerLogoutText}>Logout</Text>
+                <Text style={styles.drawerLogoutText}>{t("logout")}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>
@@ -613,7 +651,7 @@ export default function HomeScreen() {
           onPress={() => setLangVisible(false)}
         >
           <View style={styles.langCard}>
-            <Text style={styles.langTitle}>Select Language</Text>
+            <Text style={styles.langTitle}>{t("selectLanguage")}</Text>
             {[
               { code: "en", label: "English" },
               { code: "hi", label: "हिंदी" },
@@ -622,9 +660,22 @@ export default function HomeScreen() {
               <TouchableOpacity
                 key={l.code}
                 style={styles.langItem}
-                onPress={() => setLangVisible(false)}
+                onPress={async () => {
+                  await setAppLanguage(l.code);
+                  setLangVisible(false);
+                }}
               >
-                <Text style={styles.langItemText}>{l.label}</Text>
+                <Text
+                  style={[
+                    styles.langItemText,
+                    i18n.language === l.code && {
+                      color: COLORS.primary,
+                      fontWeight: "bold",
+                    },
+                  ]}
+                >
+                  {l.label} {i18n.language === l.code ? "✓" : ""}
+                </Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -658,12 +709,28 @@ export default function HomeScreen() {
                 <View style={styles.bannerDarkOverlay} />
 
                 <View style={styles.bannerOverlay}>
-                  <Text style={styles.bannerTitle}>{item.title}</Text>
+                  <Text style={styles.bannerTitle}>
+                    {item.id === "1"
+                      ? t("learnVisualize")
+                      : item.id === "2"
+                        ? t("detectFractures")
+                        : item.id === "3"
+                          ? t("models3D")
+                          : t("advancedScanning")}
+                  </Text>
 
-                  <Text style={styles.bannerSub}>{item.subtitle}</Text>
+                  <Text style={styles.bannerSub}>
+                    {item.id === "1"
+                      ? t("healthAR")
+                      : item.id === "2"
+                        ? t("aiPowered")
+                        : item.id === "3"
+                          ? t("exploreAnatomy")
+                          : t("mriCtXray")}
+                  </Text>
 
                   <TouchableOpacity style={styles.tryBtn}>
-                    <Text style={styles.tryBtnText}>Try Now →</Text>
+                    <Text style={styles.tryBtnText}>{t("tryNow")}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -684,7 +751,7 @@ export default function HomeScreen() {
           <Text style={{ fontSize: 16, marginRight: 8, color: "#888" }}>⌕</Text>
           <TextInput
             style={styles.searchInput}
-            placeholder="Search diseases, scans..."
+            placeholder={t("search")}
             value={search}
             onChangeText={setSearch}
             placeholderTextColor="#aaa"
@@ -703,28 +770,28 @@ export default function HomeScreen() {
         >
           {[
             {
-              label: "X-Ray",
-              desc: "Bone Analysis",
+              label: t("xray"),
+              desc: t("boneAnalysis"),
               color: COLORS.primary,
               icon: "☢",
             },
             {
-              label: "MRI Scan",
-              desc: "Soft Tissue",
+              label: t("mriScan"),
+              desc: t("softTissue"),
               color: "#9B59B6",
-              icon: "⊛",
+              icon: "☢",
             },
             {
-              label: "CT Scan",
-              desc: "3D Imaging",
+              label: t("ctScanTab"),
+              desc: t("imaging3d"),
               color: "#E67E22",
-              icon: "⊕",
+              icon: "☢",
             },
             {
-              label: "Ultrasound",
-              desc: "Live Scan",
+              label: t("organs"),
+              desc: t("anatomy3d"),
               color: "#16A085",
-              icon: "◉",
+              icon: "☢",
             },
           ].map((tab, i) => (
             <TouchableOpacity
@@ -750,59 +817,30 @@ export default function HomeScreen() {
             paddingBottom: 4,
           }}
         >
-          {[
-            {
-              label: "All",
-              type: "ion",
-            },
-            {
-              label: "Fractures",
-              type: "material",
-            },
-            {
-              label: "Tumor",
-              type: "material",
-            },
-            {
-              label: "Clotting",
-              type: "material",
-            },
-            {
-              label: "3D",
-              type: "material",
-            },
-          ].map((f) => (
+          {FILTER_TABS.map((label) => (
             <TouchableOpacity
-              key={f.label}
+              key={label}
               style={[
                 styles.filterChip,
-                activeFilter === f.label && styles.filterChipActive,
+                activeFilter === label && styles.filterChipActive,
               ]}
-              onPress={() => setActiveFilter(f.label)}
+              onPress={() => setActiveFilter(label)}
             >
-              {f.type === "ion" ? (
-                <Ionicons
-                  name={f.icon}
-                  size={16}
-                  color={activeFilter === f.label ? "#fff" : COLORS.primary}
-                  style={{ marginRight: 6 }}
-                />
-              ) : (
-                <MaterialCommunityIcons
-                  name={f.icon}
-                  size={16}
-                  color={activeFilter === f.label ? "#fff" : COLORS.primary}
-                  style={{ marginRight: 6 }}
-                />
-              )}
-
               <Text
                 style={[
                   styles.filterChipText,
-                  activeFilter === f.label && styles.filterChipTextActive,
+                  activeFilter === label && styles.filterChipTextActive,
                 ]}
               >
-                {f.label}
+                {label === "All"
+                  ? t("all")
+                  : label === "Fractures"
+                    ? t("fracture")
+                    : label === "Tumor"
+                      ? t("tumor")
+                      : label === "Clotting"
+                        ? t("clotting")
+                        : t("organs")}
               </Text>
             </TouchableOpacity>
           ))}
@@ -812,14 +850,22 @@ export default function HomeScreen() {
           <View key={section.id} style={styles.section}>
             <View style={styles.sectionHeader}>
               <View>
-                <Text style={styles.sectionTitle}>{section.title}</Text>
+                <Text style={styles.sectionTitle}>
+                  {section.id === "xray_fracture"
+                    ? t("xrayFractureSection")
+                    : section.id === "mri_tumor"
+                      ? t("mriTumorSection")
+                      : section.id === "ct_clotting"
+                        ? t("ctClottingSection")
+                        : t("humanOrgansSection")}
+                </Text>
 
                 <Text style={styles.sectionSubtitle}>
-                  Explore Medical Cases
+                  {t("explore")}
                 </Text>
               </View>
               <TouchableOpacity>
-                <Text style={styles.listAll}>List All</Text>
+                <Text style={styles.listAll}>{t("listAll")}</Text>
               </TouchableOpacity>
             </View>
             <ScrollView
@@ -880,24 +926,24 @@ export default function HomeScreen() {
       </ScrollView>
       {/* scanner */}
 
-    <View
-  style={{
-    position: "absolute",
-    right: 10,
-    bottom: 20,
-  }}
->
-  <TouchableOpacity
-    style={styles.scannerFab}
-    onPress={() => router.push("/scanner")}
-  >
-    <MaterialCommunityIcons
-      name="line-scan"
-      size={28}
-      color="#fff"
-    />
-  </TouchableOpacity>
-</View>
+      <View
+        style={{
+          position: "absolute",
+          right: 10,
+          bottom: 20,
+        }}
+      >
+        <TouchableOpacity
+          style={styles.scannerFab}
+          onPress={() => router.push("/scanner")}
+        >
+          <MaterialCommunityIcons
+            name="line-scan"
+            size={28}
+            color="#fff"
+          />
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
@@ -921,24 +967,24 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-safe: {
-  flex: 1,
-  backgroundColor: "#F8FAFC",
-},
-header: {
-  flexDirection: "row",
-  justifyContent: "space-between",
-  alignItems: "center",
+  safe: {
+    flex: 1,
+    backgroundColor: "#F8FAFC",
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
 
-  paddingHorizontal: 24,
-  paddingTop: 45,
-  paddingBottom: 15,
+    paddingHorizontal: 24,
+    paddingTop: 45,
+    paddingBottom: 15,
 
-  backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
 
-  borderBottomWidth: 1,
-  borderBottomColor: "#F1F5F9",
-},
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
   headerLeft: {
     flexDirection: "row",
     alignItems: "center",
@@ -1041,89 +1087,90 @@ header: {
     alignItems: "center",
   },
   avatarText: { color: "#fff", fontSize: 15, fontWeight: "bold" },
-drawerOverlay:{
-  flex:1,
-  backgroundColor:"rgba(15,23,42,0.45)",
-  flexDirection:"row",
-  justifyContent:"flex-end",
-},
-drawer:{
-  width:"80%",
-  height:"100%",
-  backgroundColor:"#FFFFFF",
-},
- drawerHeader:{
-  flexDirection:"row",
-  justifyContent:"space-between",
-  alignItems:"center",
-
-  paddingHorizontal:24,
-  paddingTop:24,
-  paddingBottom:20,
-
-  backgroundColor:"#FFFFFF",
-
-  borderBottomWidth:1,
-  borderBottomColor:"#F1F5F9",
-},
-drawerLogoContainer: {
-  width: 55,
-  height: 55,
-  borderRadius: 18,
-
-  backgroundColor: "#FFFFFF",
-
-  borderWidth: 1,
-  borderColor: "#E2E8F0",
-
-  justifyContent: "center",
-  alignItems: "center",
-
-  shadowColor: "#0F172A",
-  shadowOffset: {
-    width: 0,
-    height: 4,
+  drawerOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(15,23,42,0.45)",
+    flexDirection: "row",
+    justifyContent: "flex-end",
   },
-  shadowOpacity: 0.08,
-  shadowRadius: 10,
+  drawer: {
+    width: "80%",
+    height: "100%",
+    backgroundColor: "#FFFFFF",
+    paddingTop: 30,
+  },
+  drawerHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
 
-  elevation: 6,
-},
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 20,
 
-drawerLogo: {
-  width: 50,
-  height: 50,
-},
+    backgroundColor: "#FFFFFF",
 
-drawerHeaderLeft:{
-  flexDirection:"row",
-  alignItems:"center",
-  gap:12,
-},
-drawerTitle: {
-  fontSize: 26,
-  fontWeight: "800",
-  color: COLORS.primary,
-  letterSpacing: 0.2,
-  marginLeft: -3,
-},
-drawerUser:{
- flexDirection:"row",
- alignItems:"center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+  drawerLogoContainer: {
+    width: 55,
+    height: 55,
+    borderRadius: 18,
 
- paddingHorizontal:24,
- paddingVertical:20,
-},
-drawerAvatar:{
-  width:60,
-  height:60,
-  borderRadius:30,
+    backgroundColor: "#FFFFFF",
 
-  marginRight:14,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
 
-  borderWidth:2,
-  borderColor:"#DCFCE7",
-},
+    justifyContent: "center",
+    alignItems: "center",
+
+    shadowColor: "#0F172A",
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+
+    elevation: 6,
+  },
+
+  drawerLogo: {
+    width: 50,
+    height: 50,
+  },
+
+  drawerHeaderLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  drawerTitle: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: COLORS.primary,
+    letterSpacing: 0.2,
+    marginLeft: -3,
+  },
+  drawerUser: {
+    flexDirection: "row",
+    alignItems: "center",
+
+    paddingHorizontal: 24,
+    paddingVertical: 20,
+  },
+  drawerAvatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+
+    marginRight: 14,
+
+    borderWidth: 2,
+    borderColor: "#DCFCE7",
+  },
   drawerAvatarFallback: {
     width: 56,
     height: 56,
@@ -1132,104 +1179,104 @@ drawerAvatar:{
     justifyContent: "center",
     alignItems: "center",
   },
-drawerClose:{
-  width:40,
-  height:40,
-  borderRadius:20,
-  backgroundColor:"#F8FAFC",
+  drawerClose: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#F8FAFC",
 
-  justifyContent:"center",
-  alignItems:"center",
-},
+    justifyContent: "center",
+    alignItems: "center",
+  },
   drawerAvatarIcon: { fontSize: 28 },
-drawerUserName:{
-  fontSize:20,
-  fontWeight:"800",
-  color:"#0F172A",
+  drawerUserName: {
+    fontSize: 20,
+    fontWeight: "800",
+    color: "#0F172A",
 
-  flexShrink:1,
-  width:"100%",
-},
-profileCard:{
-  flexDirection:"row",
-  alignItems:"center",
+    flexShrink: 1,
+    width: "100%",
+  },
+  profileCard: {
+    flexDirection: "row",
+    alignItems: "center",
 
-  marginHorizontal:20,
-  marginTop:20,
-  padding:16,
+    marginHorizontal: 20,
+    marginTop: 20,
+    padding: 16,
 
-  borderRadius:18,
-  backgroundColor:"#FFFFFF",
+    borderRadius: 18,
+    backgroundColor: "#FFFFFF",
 
-  borderWidth:1,
-  borderColor:"#E2E8F0",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
 
-  overflow:"hidden",   // add this
-},
-drawerUserSpec:{
-  fontSize:14,
-  color:"#16A34A",
-  marginTop:4,
-},
-drawerDivider:{
-  height:1,
+    overflow: "hidden",   // add this
+  },
+  drawerUserSpec: {
+    fontSize: 14,
+    color: "#16A34A",
+    marginTop: 4,
+  },
+  drawerDivider: {
+    height: 1,
 
-  backgroundColor:"#E2E8F0",
+    backgroundColor: "#E2E8F0",
 
-  marginHorizontal:20,
+    marginHorizontal: 20,
 
-  marginVertical:18,
-},
-drawerItem:{
-  flexDirection:"row",
-  alignItems:"center",
+    marginVertical: 18,
+  },
+  drawerItem: {
+    flexDirection: "row",
+    alignItems: "center",
 
-  marginHorizontal:12,
-  marginVertical:3,
+    marginHorizontal: 12,
+    marginVertical: 3,
 
-  paddingVertical:14,
-  paddingHorizontal:16,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
 
-  borderRadius:14,
-},
-drawerItemIcon:{
-  width:32,
-  alignItems:"center",
-  marginRight:10,
-},
-drawerItemText:{
-  fontSize:15,
+    borderRadius: 14,
+  },
+  drawerItemIcon: {
+    width: 32,
+    alignItems: "center",
+    marginRight: 10,
+  },
+  drawerItemText: {
+    fontSize: 15,
 
-  fontWeight:"600",
+    fontWeight: "600",
 
-  color:"#1E293B",
-},
-drawerLogout:{
-  flexDirection:"row",
-  alignItems:"center",
-  justifyContent:"center",
+    color: "#1E293B",
+  },
+  drawerLogout: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
 
-  marginHorizontal:20,
-  marginTop:25,
+    marginHorizontal: 20,
+    marginTop: 25,
 
-  height:52,
+    height: 52,
 
-  borderRadius:14,
+    borderRadius: 14,
 
-  backgroundColor:"#EF4444",
-},
-drawerLogoutIcon: {
+    backgroundColor: "#EF4444",
+  },
+  drawerLogoutIcon: {
     fontSize: 22,
     width: 28,
     textAlign: "center",
     color: "#EF4444",
   },
-drawerLogoutText:{
-  color:"#FFFFFF",
-  fontSize:15,
-  fontWeight:"700",
-  marginLeft:8,
-},
+  drawerLogoutText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+    marginLeft: 8,
+  },
   langOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.4)",
@@ -1240,7 +1287,8 @@ drawerLogoutText:{
     backgroundColor: "#fff",
     borderRadius: 16,
     padding: 20,
-    width: 260,
+    minWidth: 260,
+    maxWidth: "85%",
   },
   langTitle: {
     fontSize: 18,
@@ -1272,53 +1320,53 @@ drawerLogoutText:{
     backgroundColor: "rgba(255,255,255,0.15)",
   },
   tryBtnText: { color: "#fff", fontSize: 13, fontWeight: "700" },
-dots: {
-  flexDirection: "row",
-  justifyContent: "center",
-  alignItems: "center",
+  dots: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
 
-  paddingTop: 10,
-  paddingBottom: 6,
+    paddingTop: 10,
+    paddingBottom: 6,
 
-  gap: 6,
+    gap: 6,
 
-  backgroundColor: "#F8FAFC",
-},
-dot: {
-  width: 7,
-  height: 7,
-  borderRadius: 10,
+    backgroundColor: "#F8FAFC",
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 10,
 
-  backgroundColor: "#CBD5E1",
-},
+    backgroundColor: "#CBD5E1",
+  },
 
-dotActive: {
-  width: 22,
-  height: 7,
+  dotActive: {
+    width: 22,
+    height: 7,
 
-  borderRadius: 10,
+    borderRadius: 10,
 
-  backgroundColor: COLORS.primary,
-},
+    backgroundColor: COLORS.primary,
+  },
 
-scanTab: {
-  width: 135,
-  height: 110,
+  scanTab: {
+    minWidth: 115,
+    minHeight: 96,
 
-  marginRight: 12,
+    marginRight: 10,
 
-  borderRadius: 20,
+    borderRadius: 18,
 
-  paddingHorizontal: 14,
-  paddingVertical: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
 
-  justifyContent: "space-between",
+    justifyContent: "space-between",
 
-  borderWidth: 1,
-  borderColor: "rgba(255,255,255,0.15)",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.15)",
 
-  elevation: 0,
-},
+    elevation: 0,
+  },
   scanTabIcon: { fontSize: 18, color: "#fff" },
   scanTabText: { fontSize: 15, fontWeight: "700", color: "#fff" },
   filterPill: {
@@ -1330,23 +1378,23 @@ scanTab: {
   filterPillActive: { backgroundColor: COLORS.primary },
   filterText: { fontSize: 13, color: "#555", fontWeight: "600" },
   filterTextActive: { color: "#fff" },
-searchRow: {
-  flexDirection: "row",
-  alignItems: "center",
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
 
-  backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
 
-  marginHorizontal: 16,
-  marginTop: 2,
+    marginHorizontal: 16,
+    marginTop: 2,
 
-  paddingHorizontal: 16,
-  height: 54,
+    paddingHorizontal: 16,
+    height: 54,
 
-  borderRadius: 16,
+    borderRadius: 16,
 
-  borderWidth: 1,
-  borderColor: "#EEF2F7",
-},
+    borderWidth: 1,
+    borderColor: "#EEF2F7",
+  },
   searchInput: { flex: 1, paddingVertical: 12, fontSize: 14, color: "#222" },
   section: { marginTop: 20 },
   sectionHeader: {
@@ -1386,23 +1434,23 @@ searchRow: {
     fontWeight: "700",
     marginTop: 8,
   },
-bannerContainer: {
-  width: width - 24,
-  height: 260,
+  bannerContainer: {
+    width: width - 24,
+    height: 260,
 
-  marginHorizontal: 12,
-  marginTop: 16,
+    marginHorizontal: 12,
+    marginTop: 16,
 
-  borderRadius: 24,
-  overflow: "hidden",
+    borderRadius: 24,
+    overflow: "hidden",
 
-  backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
 
-  borderWidth: 1,
-  borderColor: "#EEF2F7",
+    borderWidth: 1,
+    borderColor: "#EEF2F7",
 
-  elevation: 0,
-},
+    elevation: 0,
+  },
   bannerDarkOverlay: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(0,0,0,0.25)",
@@ -1455,29 +1503,29 @@ bannerContainer: {
     fontWeight: "500",
   },
 
-filterChip: {
-  flexDirection: "row",
-  alignItems: "center",
+  filterChip: {
+    flexDirection: "row",
+    alignItems: "center",
 
-  paddingHorizontal: 18,
-  paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
 
-  marginRight: 10,
+    marginRight: 10,
 
-  borderRadius: 16,
+    borderRadius: 16,
 
-  backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
 
-  borderWidth: 1,
-  borderColor: "#EEF2F7",
-},
+    borderWidth: 1,
+    borderColor: "#EEF2F7",
+  },
 
-filterChipActive: {
-  backgroundColor: COLORS.primary,
-  borderColor: COLORS.primary,
+  filterChipActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
 
-  transform: [{ scale: 1.02 }],
-},
+    transform: [{ scale: 1.02 }],
+  },
 
   filterIcon: {
     fontSize: 14,
@@ -1498,18 +1546,19 @@ filterChipActive: {
     color: "#fff",
   },
 
-diseaseCard: {
-  width: 180,
+  diseaseCard: {
+    minWidth: 180,
+    maxWidth: 230,
 
-  marginRight: 12,
+    marginRight: 12,
 
-  backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFFFFF",
 
-  borderRadius: 18,
+    borderRadius: 18,
 
-  overflow: "hidden",
+    overflow: "hidden",
 
-  borderWidth: 1,
-  borderColor: "#EEF2F7",
-},
+    borderWidth: 1,
+    borderColor: "#EEF2F7",
+  },
 });

@@ -5,7 +5,6 @@ const connectDB = require("./config/db");
 const bcrypt = require("bcryptjs");
 
 dotenv.config();
-connectDB();
 
 const app = express();
 
@@ -32,7 +31,13 @@ const seedAdmin = async () => {
     console.log("✅ Admin seeded");
   }
 };
-seedAdmin();
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+
+const startServer = async () => {
+  await connectDB();
+  await seedAdmin();
+  app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+};
+
+startServer();

@@ -33,11 +33,11 @@ const uploadCertificate = multer({
 
 const uploadProfile = multer({
   storage: localStorage,
-  limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
   fileFilter: (req, file, cb) => {
-    const allowed = ["image/jpeg", "image/png"];
+    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
     if (allowed.includes(file.mimetype)) cb(null, true);
-    else cb(new Error("Only JPG, PNG allowed"), false);
+    else cb(new Error("Only JPG, PNG, WEBP allowed"), false);
   },
 });
 

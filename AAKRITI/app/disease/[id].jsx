@@ -2,14 +2,20 @@ import React, { useState } from 'react';
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  SafeAreaView, Image, Modal, Dimensions, StatusBar, Alert
+  SafeAreaView, Image, Modal, Dimensions, StatusBar, Alert, Platform
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { COLORS } from '../../constants/colors';
 import { DISEASE_MODELS } from '../../constants/models';
 import ModelViewer from '../../components/ModelViewer';
+import ARViewer, {
+  DEFAULT_AR_MARKER_URL,
+  DEFAULT_AR_MODEL_URL,
+} from '../../components/ARViewer';
 
 const { width, height } = Dimensions.get('window');
 const TABS = ['Description', 'Prevention', 'Tips'];
@@ -17,9 +23,11 @@ const TABS = ['Description', 'Prevention', 'Tips'];
 export default function DiseaseDetail() {
   const { data } = useLocalSearchParams();
   const router = useRouter();
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('Description');
   const [wireframeVisible, setWireframeVisible] = useState(false);
   const [modelVisible, setModelVisible] = useState(false);
+  const [arVisible, setArVisible] = useState(false);
   const [expandImg, setExpandImg] = useState(false);
   const [liked, setLiked] = useState(false);
 
@@ -50,6 +58,31 @@ export default function DiseaseDetail() {
     return item.tips;
   };
 
+  const handleDownload = async (imageUri) => {
+    try {
+      if (!imageUri) {
+        Alert.alert('Error', 'No image available to download');
+        return;
+      }
+
+      const { status } = await MediaLibrary.requestPermissionsAsync(true);
+      if (status !== 'granted') {
+        Alert.alert('Permission needed', 'Please allow media library access to save images to your device.');
+        return;
+      }
+
+      const rawName = imageUri.split('/').pop()?.split('?')[0] || 'wireframe.png';
+      const filename = rawName.includes('.') ? rawName : `${rawName}.png`;
+      const localUri = FileSystem.cacheDirectory + filename;
+      const { uri } = await FileSystem.downloadAsync(imageUri, localUri);
+
+      await MediaLibrary.saveToLibraryAsync(uri);
+      Alert.alert('Downloaded', 'Image saved to your device Gallery!');
+    } catch (error) {
+      Alert.alert('Error', error?.message || 'Failed to download image');
+    }
+  };
+
   const handleShare = async (imageUri) => {
     try {
       const filename = imageUri.split('/').pop()?.split('?')[0] || 'image.jpg';
@@ -76,16 +109,16 @@ export default function DiseaseDetail() {
           <TouchableOpacity style={styles.modalClose} onPress={() => setWireframeVisible(false)}>
             <Ionicons name="close" size={28} color="#fff" />
           </TouchableOpacity>
-          <Text style={styles.modalTitle}>Wireframe View</Text>
+          <Text style={styles.modalTitle}>{t('wireframeView')}</Text>
           <Image source={{ uri: item.wireframe }} style={styles.modalImg} resizeMode="contain" />
           <View style={styles.modalActions}>
-            <TouchableOpacity style={styles.downloadBtn}>
+            <TouchableOpacity style={styles.downloadBtn} onPress={() => handleDownload(item.wireframe)}>
               <Ionicons name="download-outline" size={20} color="#000" />
-              <Text style={styles.downloadText}>Download</Text>
+              <Text style={styles.downloadText}>{t('download')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareBtn} onPress={() => handleShare(item.wireframe)}>
               <Ionicons name="share-social-outline" size={20} color="#fff" />
-              <Text style={styles.shareText}>Share</Text>
+              <Text style={styles.shareText}>{t('share')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -105,6 +138,22 @@ export default function DiseaseDetail() {
         />
       </Modal>
 
+      {/* Marker-based AR Modal */}
+      <Modal
+        visible={arVisible}
+        animationType="slide"
+        presentationStyle="fullScreen"
+        statusBarTranslucent
+        onRequestClose={() => setArVisible(false)}
+      >
+        <ARViewer
+          markerUrl={DEFAULT_AR_MARKER_URL}
+          modelUrl={DEFAULT_AR_MODEL_URL}
+          modelName={item.title}
+          onClose={() => setArVisible(false)}
+        />
+      </Modal>
+
       {/* Expand Image Modal */}
       <Modal visible={expandImg} animationType="fade" statusBarTranslucent>
         <View style={styles.modalBg}>
@@ -114,13 +163,13 @@ export default function DiseaseDetail() {
           <Text style={styles.modalTitle}>{item.title}</Text>
           <Image source={{ uri: item.image }} style={styles.modalImg} resizeMode="contain" />
           <View style={styles.modalActions}>
-            <TouchableOpacity style={styles.downloadBtn}>
+            <TouchableOpacity style={styles.downloadBtn} onPress={() => handleDownload(item.image)}>
               <Ionicons name="download-outline" size={20} color="#000" />
-              <Text style={styles.downloadText}>Download</Text>
+              <Text style={styles.downloadText}>{t('download')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.shareBtn} onPress={() => handleShare(item.image)}>
               <Ionicons name="share-social-outline" size={20} color="#fff" />
-              <Text style={styles.shareText}>Share</Text>
+              <Text style={styles.shareText}>{t('share')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -174,21 +223,21 @@ export default function DiseaseDetail() {
               <View style={styles.actionIconBox}>
                 <MaterialCommunityIcons name="vector-polyline" size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.actionLabel}>Wireframe</Text>
+              <Text style={styles.actionLabel}>{t('wireframe')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.actionCard} onPress={() => setModelVisible(true)}>
               <View style={styles.actionIconBox}>
                 <MaterialCommunityIcons name="cube-scan" size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.actionLabel}>3D View</Text>
+              <Text style={styles.actionLabel}>{t('view3d')}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.actionCard}>
+            <TouchableOpacity style={styles.actionCard} onPress={() => setArVisible(true)}>
               <View style={styles.actionIconBox}>
                 <MaterialCommunityIcons name="augmented-reality" size={28} color={COLORS.primary} />
               </View>
-              <Text style={styles.actionLabel}>AR View</Text>
+              <Text style={styles.actionLabel}>{t('arView')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -197,7 +246,7 @@ export default function DiseaseDetail() {
             <View style={styles.infoBox}>
               <View style={styles.infoLabelRow}>
                 <Ionicons name="pin" size={16} color={COLORS.primary} />
-                <Text style={styles.infoLabel}>Location</Text>
+                <Text style={styles.infoLabel}>{t('location')}</Text>
               </View>
               <Text style={styles.infoValue}>{item.location}</Text>
             </View>
@@ -205,7 +254,7 @@ export default function DiseaseDetail() {
             <View style={styles.infoBox}>
               <View style={styles.infoLabelRow}>
                 <Ionicons name="folder-open-outline" size={16} color={COLORS.primary} />
-                <Text style={styles.infoLabel}>Category</Text>
+                <Text style={styles.infoLabel}>{t('category')}</Text>
               </View>
               <Text style={styles.infoValue}>{item.subtitle || item.type}</Text>
             </View>
@@ -220,7 +269,7 @@ export default function DiseaseDetail() {
                 onPress={() => setActiveTab(tab)}
               >
                 <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-                  {tab}
+                  {tab === 'Description' ? t('description') : tab === 'Prevention' ? t('prevention') : t('tips')}
                 </Text>
               </TouchableOpacity>
             ))}
